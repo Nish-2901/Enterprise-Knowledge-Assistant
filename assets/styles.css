@@ -1,0 +1,120 @@
+/* Lumora Knowledge Assistant: custom look on top of .streamlit/config.toml.
+   Colours: primary #2F5D50, deep #1F4A3F, tint #E4EEE8, border #E2E8E4. */
+
+/* ---------- Page chrome ---------- */
+header[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 960px; padding-top: 1.5rem; padding-bottom: 1rem; }
+
+.lka-title {
+  color: #2F5D50; font-size: 1.75rem; font-weight: 600;
+  margin: 0 0 .5rem; padding: 0; letter-spacing: -.01em;
+}
+
+/* ---------- Hero ---------- */
+.lka-hero { text-align: center; margin: 1.25rem auto .75rem; max-width: 760px; }
+.lka-hero-icon {
+  width: 80px; height: 80px; margin: 0 auto 1rem; border-radius: 20px;
+  background: #E4EEE8; color: #1F4A3F;
+  display: flex; align-items: center; justify-content: center;
+}
+.lka-eyebrow {
+  color: #2F5D50; font-weight: 600; font-size: .85rem; letter-spacing: .08em;
+  text-transform: uppercase; margin: 0 0 .25rem;
+}
+.lka-hero-title {
+  color: #1F4A3F; font-size: clamp(1.9rem, 3.6vw, 2.9rem); font-weight: 700;
+  letter-spacing: -.02em; line-height: 1.15; margin: 0 0 .75rem; padding: 0;
+}
+.lka-hero-sub { color: #5B6762; font-size: 1.1rem; line-height: 1.6; margin: 0 0 1.6rem; }
+.lka-hero-hint { color: #5B6762; font-size: 1rem; margin: 0 0 .25rem; }
+.lka-login { margin-top: 4rem; }
+
+/* ---------- Starter question cards (container + invisible full-size button) ---------- */
+[class*="st-key-card-"] {
+  position: relative; background: #FFFFFF; border: 1px solid #E2E8E4; border-radius: 18px;
+  padding: 1.05rem 1.3rem; gap: 0; transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+[class*="st-key-card-"]:hover {
+  border-color: #2F5D50; box-shadow: 0 6px 18px rgba(31, 74, 63, .08); transform: translateY(-1px);
+}
+/* The button's own wrapper (keyed "ask-N") is stretched over the whole card */
+[class*="st-key-ask-"] {
+  position: absolute !important; inset: 0; width: auto !important; margin: 0; z-index: 2;
+}
+[class*="st-key-ask-"] .stButton,
+[class*="st-key-ask-"] .stButton button {
+  width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+.lka-card-body { display: flex; flex-direction: column; gap: .45rem; }
+.lka-card-icon { color: #2F5D50; display: inline-flex; margin-bottom: .3rem; }
+.lka-card-title { color: #1D2522; font-size: 1.12rem; font-weight: 500; }
+.lka-card-question { color: #6B7772; font-size: 1.02rem; }
+
+/* ---------- Chat input: rounded pill + grounding note underneath ---------- */
+[data-testid="stChatInput"] > div {
+  border-radius: 999px; border: 1px solid #E2E8E4; background: #FFFFFF;
+  padding-left: .6rem; box-shadow: none;
+}
+[data-testid="stChatInput"] textarea { font-size: 1.02rem; }
+[data-testid="stChatInputSubmitButton"] { color: #2F5D50; background: transparent; }
+[data-testid="stBottomBlockContainer"] { max-width: 960px; padding-bottom: 1.25rem; }
+[data-testid="stBottomBlockContainer"]::after {
+  content: "Answers are grounded in indexed company documents.";
+  display: block; text-align: center; color: #6B7772; font-size: .92rem; margin-top: .8rem;
+}
+
+/* ---------- Chat messages ---------- */
+[data-testid="stChatMessage"] { background: transparent; }
+
+/* ---------- Sidebar ---------- */
+section[data-testid="stSidebar"] h2 {
+  font-size: 1.2rem; font-weight: 600; padding-bottom: 0; color: #1D2522;
+}
+section[data-testid="stSidebar"] [data-testid="stExpander"] details {
+  border-radius: 10px; border-color: #D9E2DC; background: #F4F7F5;
+}
+section[data-testid="stSidebar"] .stButton button[kind="secondary"] {
+  justify-content: flex-start; border-radius: 10px; border-color: #D9E2DC; background: #F4F7F5;
+}
+section[data-testid="stSidebar"] .stButton button[kind="secondary"]:hover { border-color: #2F5D50; }
+/* The "Advanced settings" expander looks like a plain link until opened */
+section[data-testid="stSidebar"] .st-key-advanced [data-testid="stExpander"] details {
+  border: none; background: transparent;
+}
+section[data-testid="stSidebar"] .st-key-advanced [data-testid="stExpander"] summary { padding-left: 0; font-size: 1rem; }
+
+/* Footer pinned to the bottom of the sidebar */
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] { display: flex; flex-direction: column; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { flex: 1; display: flex; flex-direction: column; padding-bottom: 1.5rem; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div:first-child { flex: 1; display: flex; flex-direction: column; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div:first-child > [data-testid="stVerticalBlock"] { flex: 1; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-sidebar_footer) { margin-top: auto; }
+.st-key-sidebar_footer .stButton button[kind="primary"] {
+  border-radius: 10px; padding: .65rem 1rem; background: #2F5D50; border-color: #2F5D50;
+}
+.st-key-sidebar_footer .stButton button[kind="primary"]:hover { background: #1F4A3F; border-color: #1F4A3F; }
+
+.lka-user { display: flex; align-items: center; gap: .65rem; font-size: .95rem; line-height: 1.25; color: #1D2522; }
+.lka-user-label { color: #6B7772; font-size: .8rem; }
+.lka-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: #2F5D50; color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 600; flex: none;
+}
+
+/* ---------- Login form ---------- */
+.st-key-login [data-testid="stForm"] {
+  border: 1px solid #E2E8E4; border-radius: 18px; background: #FFFFFF; padding: 1.5rem;
+}
+.st-key-login .stFormSubmitButton button { border-radius: 10px; }
+
+/* ---------- Recent chats list ---------- */
+.st-key-chat_list { gap: .15rem; }
+.st-key-chat_list .stButton button {
+  justify-content: flex-start; border-radius: 8px; padding: .3rem .55rem; min-height: 2.1rem;
+}
+.st-key-chat_list .stButton button[kind="tertiary"] { color: #3B4743; }
+.st-key-chat_list .stButton button[kind="tertiary"]:hover { background: #E1EAE4; color: #1F4A3F; }
+.st-key-chat_list .stButton button p {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: .92rem;
+}
+.st-key-chat_list .stButton button > div { min-width: 0; justify-content: flex-start; }

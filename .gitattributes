@@ -1,0 +1,10 @@
+# Normalise line endings for text files
+* text=auto
+
+# Binary files: never touch line endings
+*.pdf  binary
+*.docx binary
+*.png  binary
+*.jpg  binary
+*.faiss binary
+*.pkl  binary
