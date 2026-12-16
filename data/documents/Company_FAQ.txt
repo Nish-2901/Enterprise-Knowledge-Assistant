@@ -1,0 +1,34 @@
+COMPANY FAQ
+===========
+
+Frequently asked questions from Lumora employees. Updated November 2026.
+
+1. How do I check my leave balance
+Log in to PeopleHub and open My Leave. Balances update on the 1st of every month.
+
+2. Who do I contact for payroll questions
+Raise a ticket in PeopleHub under the category Payroll. Typical response time is 2 working days.
+
+3. How do I reset my password or fix VPN access
+Use the self-service reset at password.lumora.example. If the GlobalProtect VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays.
+
+4. When is the office open
+Offices are open from 7:00 to 22:00 on weekdays. Weekend access requires prior approval from Facilities.
+
+5. How do I book a meeting room
+Book meeting rooms through Outlook room finder. Rooms not checked in within 10 minutes are released automatically.
+
+6. Where can I find the holiday calendar
+The public holiday calendar for each office is published in PeopleHub every December.
+
+7. How do I update my bank details
+Update bank details in PeopleHub under My Profile. Changes made after the 15th take effect the following month.
+
+8. Can I bring a guest to the office
+Yes. Register visitors in the Visitor app at least one day in advance. Visitors must be accompanied at all times.
+
+9. How do I get a new laptop or accessory
+Raise a request in the IT Company Portal. Laptops are refreshed every 4 years.
+
+10. What is the dress code
+Business casual. Client-facing meetings may require formal attire.

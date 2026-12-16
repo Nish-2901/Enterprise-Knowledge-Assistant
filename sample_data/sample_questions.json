@@ -1,0 +1,50 @@
+{
+  "description": "Sample input for scripts/generate_sample_outputs.py. Each conversation runs with fresh memory; turns inside a conversation share memory.",
+  "conversations": [
+    {
+      "name": "Memory: follow-up questions about leave",
+      "demonstrates": "Conversation memory and question rewriting",
+      "turns": [
+        "What is the leave policy for annual leave?",
+        "What about carry-forward?",
+        "And what happens to those days if I resign?"
+      ]
+    },
+    {
+      "name": "Keyword search: exact policy code",
+      "demonstrates": "BM25 matching an identifier the embedding model may blur",
+      "turns": ["What does policy FIN-POL-007 say about hotel limits?"]
+    },
+    {
+      "name": "Semantic search: different wording",
+      "demonstrates": "Vector search finding 'paternity leave' from 'new dads'",
+      "turns": ["How much time off do new dads get when their baby is born?"]
+    },
+    {
+      "name": "Multi-source answer",
+      "demonstrates": "Citations from more than one document",
+      "turns": ["My VPN isn't working. What should I do, and what are the VPN rules?"]
+    },
+    {
+      "name": "Topic switch inside a conversation",
+      "demonstrates": "Memory does not drag an old topic into a new question",
+      "turns": [
+        "How many days a week can I work from home?",
+        "Can I accept a gift from a vendor?"
+      ]
+    },
+    {
+      "name": "Hallucination handling: not in documents",
+      "demonstrates": "Clear 'not found' instead of an invented answer",
+      "turns": [
+        "What is the vesting schedule for employee stock options?",
+        "Who is the CEO of Lumora?"
+      ]
+    },
+    {
+      "name": "Partially answerable",
+      "demonstrates": "Answers the covered part and flags the missing part",
+      "turns": ["What is the per diem for international travel and is there a relocation bonus?"]
+    }
+  ]
+}

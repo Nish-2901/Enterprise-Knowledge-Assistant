@@ -1,0 +1,20 @@
+# Secrets: never commit real API keys
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.venv-*/
+venv/
+
+# Generated at runtime (rebuild with: python ingest.py)
+storage/*
+!storage/.gitkeep
+logs/
+
+# Local tool settings
+.claude/

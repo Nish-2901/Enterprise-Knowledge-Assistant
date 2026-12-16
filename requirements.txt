@@ -1,0 +1,27 @@
+# ---- Core RAG stack (LangChain) ----
+langchain-core>=0.3,<2
+langchain-community>=0.3,<1
+langchain-text-splitters>=0.3,<2
+langchain-huggingface>=0.1
+
+# ---- Vector store, keyword search, local models (all free, run on CPU) ----
+faiss-cpu>=1.8
+rank-bm25>=0.2.2
+sentence-transformers>=3.0
+
+# ---- LLM providers (use either) ----
+langchain-google-genai>=2.0   # Gemini (free tier available)
+langchain-openai>=0.2         # OpenAI
+
+# ---- Document loaders ----
+pypdf>=4.0
+docx2txt>=0.8
+
+# ---- App ----
+streamlit>=1.36
+python-dotenv>=1.0
+
+# ---- Dev: sample document generation and tests ----
+reportlab>=4.0
+python-docx>=1.1
+pytest>=8.0
