@@ -1,6 +1,6 @@
 # Sample Q&A transcript
 
-Generated 2026-12-16 23:49 with LLM `openai/gpt-4o-mini`, embeddings `sentence-transformers/all-MiniLM-L6-v2`, reranker `cross-encoder/ms-marco-MiniLM-L-6-v2` on Windows.
+Generated 2026-12-17 01:04 with LLM `openai/gpt-4o-mini`, embeddings `sentence-transformers/all-MiniLM-L6-v2`, reranker `cross-encoder/ms-marco-MiniLM-L-6-v2` on Windows.
 
 ## Memory: follow-up questions about leave
 
@@ -8,43 +8,43 @@ Generated 2026-12-16 23:49 with LLM `openai/gpt-4o-mini`, embeddings `sentence-t
 
 **User:** What is the leave policy for annual leave?
 
-**Assistant:** The leave policy for annual leave is as follows:
+**Assistant:** Full-time employees are entitled to 24 days of paid annual leave per leave year. Key points of the annual leave policy include:
 
-- Full-time employees are entitled to 24 days of paid annual leave per leave year [1].
 - Annual leave of more than 3 consecutive working days must be requested in PeopleHub at least 7 calendar days in advance.
 - Requests for 3 days or fewer should be submitted at least 2 working days in advance.
 - Managers should respond to leave requests within 3 working days.
-- Managers may decline or reschedule leave during declared business-critical periods, such as quarter-end close for Finance, but must offer alternative dates [1][2].
-- Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year, which must be used by 31 March of the following year; any unused carried-forward days lapse automatically [2].
-- Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons [2].
-- Annual leave cannot be encashed while employed; upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out [4].
+- Managers may decline or reschedule leave during declared business-critical periods, such as quarter-end close for Finance, but must offer alternative dates [1].
 
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 4.4s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 3.1s.</sub>
 
 **User:** What about carry-forward?
 
 *Rewritten for search:* What is the carry-forward rule for annual leave?
 
-**Assistant:** Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year. This carried-forward leave must be used by 31 March of the following year; any carried-forward days not used by that date lapse automatically. Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons [1][2].
+**Assistant:** Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year. Key points of the carry-forward rule include:
+
+- Carried-forward leave must be used by 31 March of the following year; any unused days lapse automatically after that date.
+- Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons.
+- Carry-forward is applied automatically in PeopleHub on 1 January [1].
 
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Employee_Handbook.pdf (both). Total time 4.5s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 4.5s.</sub>
 
 **User:** And what happens to those days if I resign?
 
 *Rewritten for search:* What happens to unused annual leave days if I resign?
 
-**Assistant:** Upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out at the employee's basic salary rate. Carried-forward days count towards the 15-day encashment limit [1].
+**Assistant:** Upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out at the employee's basic salary rate. It's important to note that carried-forward days count towards this 15-day encashment limit [1].
 
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 4.0s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 3.3s.</sub>
 
 ---
 
@@ -59,7 +59,7 @@ Sources:
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Benefits_Guide.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 2.2s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Benefits_Guide.pdf (both), Leave_Policy.pdf (keyword), Leave_Policy.pdf (both). Total time 2.5s.</sub>
 
 **User:** What is the hotel limit in tier-1 cities?
 
@@ -68,7 +68,7 @@ Sources:
 Sources:
 - Travel_and_Expense_Policy.docx
 
-<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 3.5s.</sub>
+<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 3.1s.</sub>
 
 **User:** What did I ask you before?
 
@@ -84,17 +84,18 @@ Sources:
 
 **User:** What does policy FIN-POL-007 say about hotel limits?
 
-**Assistant:** Policy FIN-POL-007 states the following about hotel limits:
+**Assistant:** Policy FIN-POL-007 states the following hotel limits per night:
 
-- Tier-1 cities (Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune): INR 8,000 per night
-- Other domestic cities: INR 5,000 per night
-- International travel: USD 200 per night, or GBP 180 per night in London
-- Stays above these limits require manager approval with justification [2].
+- Tier-1 cities (Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune): INR 8,000
+- Other domestic cities: INR 5,000
+- International travel: USD 200, or GBP 180 in London
+
+Stays above these limits require manager approval with justification [2].
 
 Sources:
 - Travel_and_Expense_Policy.docx
 
-<sub>Context passages: Travel_and_Expense_Policy.docx (both), Travel_and_Expense_Policy.docx (both). Total time 3.2s.</sub>
+<sub>Context passages: Travel_and_Expense_Policy.docx (both), Travel_and_Expense_Policy.docx (both). Total time 2.3s.</sub>
 
 ---
 
@@ -104,12 +105,12 @@ Sources:
 
 **User:** How much time off do new dads get when their baby is born?
 
-**Assistant:** New dads receive 10 working days of paid paternity leave, which must be taken within 6 months of the child's birth or adoption. Paternity leave may be taken in up to two blocks [1].
+**Assistant:** New dads receive 10 working days of paid paternity leave, which must be taken within 6 months of the child's birth or adoption [1].
 
 Sources:
 - Leave_Policy.pdf (p. 2)
 
-<sub>Context passages: Leave_Policy.pdf (vector). Total time 2.8s.</sub>
+<sub>Context passages: Leave_Policy.pdf (vector). Total time 2.5s.</sub>
 
 ---
 
@@ -119,22 +120,19 @@ Sources:
 
 **User:** My VPN isn't working. What should I do, and what are the VPN rules?
 
-**Assistant:** If your VPN isn't working, you should:
-
-- Use the self-service reset at password.lumora.example.
-- If the GlobalProtect VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [3].
+**Assistant:** To resolve your VPN issue, use the self-service reset at password.lumora.example. If the VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1].
 
 Regarding VPN rules:
-
-- Access to internal systems from outside the office requires the GlobalProtect VPN.
-- Public Wi-Fi may be used only with the VPN connected.
-- VPN access problems should be reported to the IT Service Desk [2].
+- Access to internal systems from outside the office requires the GlobalProtect VPN [3].
+- Public Wi-Fi may only be used with the VPN connected [3].
+- Employees must follow the IT and Information Security Policy, which includes the use of the VPN [2].
 
 Sources:
 - Company_FAQ.txt
 - IT_Security_Policy.docx
+- Remote_Work_Policy.docx
 
-<sub>Context passages: Remote_Work_Policy.docx (both), IT_Security_Policy.docx (both), Company_FAQ.txt (both). Total time 3.5s.</sub>
+<sub>Context passages: Company_FAQ.txt (both), Remote_Work_Policy.docx (both), IT_Security_Policy.docx (both). Total time 3.6s.</sub>
 
 ---
 
@@ -144,21 +142,21 @@ Sources:
 
 **User:** How many days a week can I work from home?
 
-**Assistant:** Employees may work from home up to 2 days per week [2].
+**Assistant:** Employees may work from home up to 2 days per week [1].
 
 Sources:
 - Remote_Work_Policy.docx
 
-<sub>Context passages: Remote_Work_Policy.docx (both), Remote_Work_Policy.docx (both), Leave_Policy.pdf (vector), Leave_Policy.pdf (both). Total time 2.3s.</sub>
+<sub>Context passages: Remote_Work_Policy.docx (both), Remote_Work_Policy.docx (both), Employee_Handbook.pdf (both), Remote_Work_Policy.docx (both). Total time 1.9s.</sub>
 
 **User:** Can I accept a gift from a vendor?
 
-**Assistant:** Yes, you may accept a gift from a vendor as long as its value does not exceed INR 3,000 per occasion. Gifts above this value must be declined or reported to Compliance within 7 days. Additionally, cash, gift cards, and vouchers must never be accepted, regardless of value [1].
+**Assistant:** Yes, you can accept a gift from a vendor as long as its value does not exceed INR 3,000 per occasion. Gifts above this value must be declined or reported to Compliance within 7 days [1].
 
 Sources:
 - Code_of_Conduct.md
 
-<sub>Context passages: Code_of_Conduct.md (both). Total time 4.0s.</sub>
+<sub>Context passages: Code_of_Conduct.md (both). Total time 3.5s.</sub>
 
 ---
 
@@ -174,7 +172,7 @@ Sources:
 
 **Assistant:** I couldn't find this information in the available company documents. Please contact HR (hr@lumora.example) or the IT Service Desk for help.
 
-<sub>Context passages: Employee_Handbook.pdf (both), Code_of_Conduct.md (both), Code_of_Conduct.md (both), Remote_Work_Policy.docx (both). Total time 3.8s.</sub>
+<sub>Context passages: Employee_Handbook.pdf (both), Company_FAQ.txt (both), Code_of_Conduct.md (vector), Code_of_Conduct.md (both). Total time 2.7s.</sub>
 
 ---
 
@@ -189,6 +187,6 @@ Sources:
 Sources:
 - Travel_and_Expense_Policy.docx
 
-<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 2.7s.</sub>
+<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 2.1s.</sub>
 
 ---

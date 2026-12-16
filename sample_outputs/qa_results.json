@@ -7,7 +7,7 @@
         "question": "What is the leave policy for annual leave?",
         "route": "docs",
         "standalone_question": "What is the leave policy for annual leave?",
-        "answer": "The leave policy for annual leave is as follows:\n\n- Full-time employees are entitled to 24 days of paid annual leave per leave year [1].\n- Annual leave of more than 3 consecutive working days must be requested in PeopleHub at least 7 calendar days in advance.\n- Requests for 3 days or fewer should be submitted at least 2 working days in advance.\n- Managers should respond to leave requests within 3 working days.\n- Managers may decline or reschedule leave during declared business-critical periods, such as quarter-end close for Finance, but must offer alternative dates [1][2].\n- Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year, which must be used by 31 March of the following year; any unused carried-forward days lapse automatically [2].\n- Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons [2].\n- Annual leave cannot be encashed while employed; upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out [4].",
+        "answer": "Full-time employees are entitled to 24 days of paid annual leave per leave year. Key points of the annual leave policy include:\n\n- Annual leave of more than 3 consecutive working days must be requested in PeopleHub at least 7 calendar days in advance.\n- Requests for 3 days or fewer should be submitted at least 2 working days in advance.\n- Managers should respond to leave requests within 3 working days.\n- Managers may decline or reschedule leave during declared business-critical periods, such as quarter-end close for Finance, but must offer alternative dates [1].",
         "found": true,
         "sources": [
           "Leave_Policy.pdf (p. 1)"
@@ -16,29 +16,20 @@
           {
             "source": "Leave_Policy.pdf",
             "page": 1,
-            "section": "2. Leave Year and Accrual",
-            "found_by": "both",
-            "vector_rank": 2,
-            "bm25_rank": 4,
-            "rerank_score": 0.999
-          },
-          {
-            "source": "Leave_Policy.pdf",
-            "page": 1,
-            "section": "4. Carry-Forward of Annual Leave",
+            "section": "3. Annual Leave",
             "found_by": "both",
             "vector_rank": 3,
-            "bm25_rank": 2,
-            "rerank_score": 0.996
+            "bm25_rank": 4,
+            "rerank_score": 1.0
           },
           {
             "source": "Leave_Policy.pdf",
             "page": 1,
-            "section": "6. Sick Leave",
+            "section": "2. Leave Year and Accrual",
             "found_by": "both",
-            "vector_rank": 4,
-            "bm25_rank": 1,
-            "rerank_score": 0.995
+            "vector_rank": 1,
+            "bm25_rank": 6,
+            "rerank_score": 0.999
           },
           {
             "source": "Leave_Policy.pdf",
@@ -46,23 +37,32 @@
             "section": "5. Leave Encashment",
             "found_by": "both",
             "vector_rank": 5,
+            "bm25_rank": 2,
+            "rerank_score": 0.999
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 2,
+            "section": "7. Casual Leave",
+            "found_by": "both",
+            "vector_rank": 7,
             "bm25_rank": 3,
-            "rerank_score": 0.993
+            "rerank_score": 0.998
           }
         ],
         "timings_s": {
-          "route": 0.792,
+          "route": 1.047,
           "condense": 0.0,
-          "retrieve": 0.02,
-          "rerank": 0.203,
-          "generate": 3.404
+          "retrieve": 0.015,
+          "rerank": 0.111,
+          "generate": 1.946
         }
       },
       {
         "question": "What about carry-forward?",
         "route": "docs",
         "standalone_question": "What is the carry-forward rule for annual leave?",
-        "answer": "Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year. This carried-forward leave must be used by 31 March of the following year; any carried-forward days not used by that date lapse automatically. Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons [1][2].",
+        "answer": "Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year. Key points of the carry-forward rule include:\n\n- Carried-forward leave must be used by 31 March of the following year; any unused days lapse automatically after that date.\n- Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons.\n- Carry-forward is applied automatically in PeopleHub on 1 January [1].",
         "found": true,
         "sources": [
           "Leave_Policy.pdf (p. 1)"
@@ -80,44 +80,44 @@
           {
             "source": "Leave_Policy.pdf",
             "page": 1,
-            "section": "2. Leave Year and Accrual",
+            "section": "5. Leave Encashment",
             "found_by": "both",
-            "vector_rank": 2,
-            "bm25_rank": 2,
-            "rerank_score": 0.989
+            "vector_rank": 3,
+            "bm25_rank": 4,
+            "rerank_score": 0.996
           },
           {
             "source": "Leave_Policy.pdf",
             "page": 1,
-            "section": "5. Leave Encashment",
+            "section": "6. Sick Leave",
             "found_by": "both",
-            "vector_rank": 3,
-            "bm25_rank": 3,
-            "rerank_score": 0.984
+            "vector_rank": 6,
+            "bm25_rank": 2,
+            "rerank_score": 0.908
           },
           {
-            "source": "Employee_Handbook.pdf",
+            "source": "Leave_Policy.pdf",
             "page": 1,
-            "section": "6. Payroll",
+            "section": "3. Annual Leave",
             "found_by": "both",
-            "vector_rank": 8,
-            "bm25_rank": 4,
-            "rerank_score": 0.194
+            "vector_rank": 4,
+            "bm25_rank": 5,
+            "rerank_score": 0.631
           }
         ],
         "timings_s": {
-          "route": 0.827,
-          "condense": 0.823,
-          "retrieve": 0.017,
-          "rerank": 0.421,
-          "generate": 2.395
+          "route": 1.648,
+          "condense": 0.759,
+          "retrieve": 0.012,
+          "rerank": 0.147,
+          "generate": 1.935
         }
       },
       {
         "question": "And what happens to those days if I resign?",
         "route": "docs",
         "standalone_question": "What happens to unused annual leave days if I resign?",
-        "answer": "Upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out at the employee's basic salary rate. Carried-forward days count towards the 15-day encashment limit [1].",
+        "answer": "Upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out at the employee's basic salary rate. It's important to note that carried-forward days count towards this 15-day encashment limit [1].",
         "found": true,
         "sources": [
           "Leave_Policy.pdf (p. 1)"
@@ -128,44 +128,44 @@
             "page": 1,
             "section": "5. Leave Encashment",
             "found_by": "both",
-            "vector_rank": 2,
+            "vector_rank": 1,
             "bm25_rank": 2,
-            "rerank_score": 0.986
+            "rerank_score": 0.998
           },
           {
             "source": "Leave_Policy.pdf",
             "page": 1,
             "section": "4. Carry-Forward of Annual Leave",
             "found_by": "both",
-            "vector_rank": 1,
+            "vector_rank": 6,
             "bm25_rank": 1,
-            "rerank_score": 0.937
+            "rerank_score": 0.744
           },
           {
             "source": "Leave_Policy.pdf",
             "page": 2,
             "section": "7. Casual Leave",
             "found_by": "both",
-            "vector_rank": 7,
+            "vector_rank": 2,
             "bm25_rank": 3,
-            "rerank_score": 0.579
+            "rerank_score": 0.697
           },
           {
             "source": "Leave_Policy.pdf",
             "page": 1,
-            "section": "2. Leave Year and Accrual",
+            "section": "3. Annual Leave",
             "found_by": "both",
-            "vector_rank": 3,
-            "bm25_rank": 5,
-            "rerank_score": 0.234
+            "vector_rank": 4,
+            "bm25_rank": 4,
+            "rerank_score": 0.377
           }
         ],
         "timings_s": {
-          "route": 0.981,
-          "condense": 1.304,
-          "retrieve": 0.024,
-          "rerank": 0.358,
-          "generate": 1.305
+          "route": 0.737,
+          "condense": 0.815,
+          "retrieve": 0.014,
+          "rerank": 0.135,
+          "generate": 1.596
         }
       }
     ]
@@ -187,46 +187,46 @@
           {
             "source": "Leave_Policy.pdf",
             "page": 1,
-            "section": "5. Leave Encashment",
+            "section": "6. Sick Leave",
             "found_by": "both",
             "vector_rank": 1,
             "bm25_rank": 1,
-            "rerank_score": 0.994
+            "rerank_score": 0.999
           },
           {
             "source": "Benefits_Guide.pdf",
             "page": 1,
             "section": "6. Long-Term Illness Support",
             "found_by": "both",
-            "vector_rank": 3,
+            "vector_rank": 2,
             "bm25_rank": 4,
-            "rerank_score": 0.978
+            "rerank_score": 0.998
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 2,
+            "section": "9. Bereavement Leave",
+            "found_by": "keyword",
+            "vector_rank": null,
+            "bm25_rank": 8,
+            "rerank_score": 0.623
           },
           {
             "source": "Leave_Policy.pdf",
             "page": 2,
             "section": "7. Casual Leave",
             "found_by": "both",
-            "vector_rank": 6,
-            "bm25_rank": 7,
-            "rerank_score": 0.397
-          },
-          {
-            "source": "Leave_Policy.pdf",
-            "page": 2,
-            "section": "9. Bereavement Leave",
-            "found_by": "both",
-            "vector_rank": 4,
-            "bm25_rank": 9,
-            "rerank_score": 0.28
+            "vector_rank": 3,
+            "bm25_rank": 5,
+            "rerank_score": 0.367
           }
         ],
         "timings_s": {
-          "route": 0.915,
+          "route": 1.421,
           "condense": 0.0,
-          "retrieve": 0.032,
-          "rerank": 0.319,
-          "generate": 0.901
+          "retrieve": 0.013,
+          "rerank": 0.118,
+          "generate": 0.903
         }
       },
       {
@@ -246,15 +246,15 @@
             "found_by": "both",
             "vector_rank": 1,
             "bm25_rank": 1,
-            "rerank_score": 0.999
+            "rerank_score": 1.0
           }
         ],
         "timings_s": {
-          "route": 1.148,
-          "condense": 0.846,
-          "retrieve": 0.022,
-          "rerank": 0.408,
-          "generate": 1.073
+          "route": 1.026,
+          "condense": 0.716,
+          "retrieve": 0.009,
+          "rerank": 0.168,
+          "generate": 1.154
         }
       },
       {
@@ -266,8 +266,8 @@
         "sources": [],
         "passages": [],
         "timings_s": {
-          "route": 0.825,
-          "generate": 0.817
+          "route": 0.716,
+          "generate": 1.033
         }
       }
     ]
@@ -280,7 +280,7 @@
         "question": "What does policy FIN-POL-007 say about hotel limits?",
         "route": "docs",
         "standalone_question": "What does policy FIN-POL-007 say about hotel limits?",
-        "answer": "Policy FIN-POL-007 states the following about hotel limits:\n\n- Tier-1 cities (Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune): INR 8,000 per night\n- Other domestic cities: INR 5,000 per night\n- International travel: USD 200 per night, or GBP 180 per night in London\n- Stays above these limits require manager approval with justification [2].",
+        "answer": "Policy FIN-POL-007 states the following hotel limits per night:\n\n- Tier-1 cities (Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune): INR 8,000\n- Other domestic cities: INR 5,000\n- International travel: USD 200, or GBP 180 in London\n\nStays above these limits require manager approval with justification [2].",
         "found": true,
         "sources": [
           "Travel_and_Expense_Policy.docx"
@@ -289,11 +289,11 @@
           {
             "source": "Travel_and_Expense_Policy.docx",
             "page": null,
-            "section": "1. Approval",
+            "section": null,
             "found_by": "both",
             "vector_rank": 1,
             "bm25_rank": 1,
-            "rerank_score": 0.799
+            "rerank_score": 0.705
           },
           {
             "source": "Travel_and_Expense_Policy.docx",
@@ -302,15 +302,15 @@
             "found_by": "both",
             "vector_rank": 2,
             "bm25_rank": 2,
-            "rerank_score": 0.132
+            "rerank_score": 0.438
           }
         ],
         "timings_s": {
-          "route": 0.819,
+          "route": 0.708,
           "condense": 0.0,
-          "retrieve": 0.036,
-          "rerank": 0.546,
-          "generate": 1.81
+          "retrieve": 0.013,
+          "rerank": 0.103,
+          "generate": 1.523
         }
       }
     ]
@@ -323,7 +323,7 @@
         "question": "How much time off do new dads get when their baby is born?",
         "route": "docs",
         "standalone_question": "How much time off do new dads get when their baby is born?",
-        "answer": "New dads receive 10 working days of paid paternity leave, which must be taken within 6 months of the child's birth or adoption. Paternity leave may be taken in up to two blocks [1].",
+        "answer": "New dads receive 10 working days of paid paternity leave, which must be taken within 6 months of the child's birth or adoption [1].",
         "found": true,
         "sources": [
           "Leave_Policy.pdf (p. 2)"
@@ -332,19 +332,19 @@
           {
             "source": "Leave_Policy.pdf",
             "page": 2,
-            "section": "7. Casual Leave",
+            "section": "8. Parental Leave",
             "found_by": "vector",
             "vector_rank": 1,
             "bm25_rank": null,
-            "rerank_score": 0.02
+            "rerank_score": 0.134
           }
         ],
         "timings_s": {
-          "route": 0.863,
+          "route": 1.254,
           "condense": 0.0,
-          "retrieve": 0.029,
-          "rerank": 0.507,
-          "generate": 1.426
+          "retrieve": 0.011,
+          "rerank": 0.132,
+          "generate": 1.06
         }
       }
     ]
@@ -357,13 +357,23 @@
         "question": "My VPN isn't working. What should I do, and what are the VPN rules?",
         "route": "docs",
         "standalone_question": "My VPN isn't working. What should I do, and what are the VPN rules?",
-        "answer": "If your VPN isn't working, you should:\n\n- Use the self-service reset at password.lumora.example.\n- If the GlobalProtect VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [3].\n\nRegarding VPN rules:\n\n- Access to internal systems from outside the office requires the GlobalProtect VPN.\n- Public Wi-Fi may be used only with the VPN connected.\n- VPN access problems should be reported to the IT Service Desk [2].",
+        "answer": "To resolve your VPN issue, use the self-service reset at password.lumora.example. If the VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1].\n\nRegarding VPN rules:\n- Access to internal systems from outside the office requires the GlobalProtect VPN [3].\n- Public Wi-Fi may only be used with the VPN connected [3].\n- Employees must follow the IT and Information Security Policy, which includes the use of the VPN [2].",
         "found": true,
         "sources": [
           "Company_FAQ.txt",
-          "IT_Security_Policy.docx"
+          "IT_Security_Policy.docx",
+          "Remote_Work_Policy.docx"
         ],
         "passages": [
+          {
+            "source": "Company_FAQ.txt",
+            "page": null,
+            "section": "3. How do I reset my password or fix VPN access",
+            "found_by": "both",
+            "vector_rank": 2,
+            "bm25_rank": 2,
+            "rerank_score": 0.502
+          },
           {
             "source": "Remote_Work_Policy.docx",
             "page": null,
@@ -371,33 +381,24 @@
             "found_by": "both",
             "vector_rank": 3,
             "bm25_rank": 3,
-            "rerank_score": 0.235
+            "rerank_score": 0.206
           },
           {
             "source": "IT_Security_Policy.docx",
             "page": null,
-            "section": "3. Company Devices",
-            "found_by": "both",
-            "vector_rank": 2,
-            "bm25_rank": 1,
-            "rerank_score": 0.105
-          },
-          {
-            "source": "Company_FAQ.txt",
-            "page": null,
-            "section": "1. How do I check my leave balance",
+            "section": "5. Remote Access and VPN",
             "found_by": "both",
             "vector_rank": 1,
-            "bm25_rank": 2,
-            "rerank_score": 0.074
+            "bm25_rank": 1,
+            "rerank_score": 0.198
           }
         ],
         "timings_s": {
-          "route": 0.596,
+          "route": 1.136,
           "condense": 0.0,
-          "retrieve": 0.03,
-          "rerank": 0.502,
-          "generate": 2.4
+          "retrieve": 0.013,
+          "rerank": 0.136,
+          "generate": 2.298
         }
       }
     ]
@@ -410,7 +411,7 @@
         "question": "How many days a week can I work from home?",
         "route": "docs",
         "standalone_question": "How many days a week can I work from home?",
-        "answer": "Employees may work from home up to 2 days per week [2].",
+        "answer": "Employees may work from home up to 2 days per week [1].",
         "found": true,
         "sources": [
           "Remote_Work_Policy.docx"
@@ -419,53 +420,53 @@
           {
             "source": "Remote_Work_Policy.docx",
             "page": null,
-            "section": "3. Working From Another Location",
-            "found_by": "both",
-            "vector_rank": 1,
-            "bm25_rank": 2,
-            "rerank_score": 0.957
-          },
-          {
-            "source": "Remote_Work_Policy.docx",
-            "page": null,
             "section": "1. Work Arrangements",
             "found_by": "both",
             "vector_rank": 2,
             "bm25_rank": 1,
-            "rerank_score": 0.947
+            "rerank_score": 0.988
           },
           {
-            "source": "Leave_Policy.pdf",
-            "page": 2,
-            "section": "7. Casual Leave",
-            "found_by": "vector",
-            "vector_rank": 4,
-            "bm25_rank": null,
-            "rerank_score": 0.035
-          },
-          {
-            "source": "Leave_Policy.pdf",
-            "page": 2,
-            "section": "9. Bereavement Leave",
+            "source": "Remote_Work_Policy.docx",
+            "page": null,
+            "section": "3. Working From Another Location",
             "found_by": "both",
-            "vector_rank": 6,
+            "vector_rank": 1,
             "bm25_rank": 4,
-            "rerank_score": 0.01
+            "rerank_score": 0.988
+          },
+          {
+            "source": "Employee_Handbook.pdf",
+            "page": 1,
+            "section": "2. Working Hours",
+            "found_by": "both",
+            "vector_rank": 3,
+            "bm25_rank": 7,
+            "rerank_score": 0.342
+          },
+          {
+            "source": "Remote_Work_Policy.docx",
+            "page": null,
+            "section": "2. Eligibility",
+            "found_by": "both",
+            "vector_rank": 5,
+            "bm25_rank": 2,
+            "rerank_score": 0.244
           }
         ],
         "timings_s": {
-          "route": 0.775,
+          "route": 0.922,
           "condense": 0.0,
-          "retrieve": 0.031,
-          "rerank": 0.664,
-          "generate": 0.84
+          "retrieve": 0.018,
+          "rerank": 0.111,
+          "generate": 0.894
         }
       },
       {
         "question": "Can I accept a gift from a vendor?",
         "route": "docs",
         "standalone_question": "Can I accept a gift from a vendor?",
-        "answer": "Yes, you may accept a gift from a vendor as long as its value does not exceed INR 3,000 per occasion. Gifts above this value must be declined or reported to Compliance within 7 days. Additionally, cash, gift cards, and vouchers must never be accepted, regardless of value [1].",
+        "answer": "Yes, you can accept a gift from a vendor as long as its value does not exceed INR 3,000 per occasion. Gifts above this value must be declined or reported to Compliance within 7 days [1].",
         "found": true,
         "sources": [
           "Code_of_Conduct.md"
@@ -478,15 +479,15 @@
             "found_by": "both",
             "vector_rank": 1,
             "bm25_rank": 1,
-            "rerank_score": 0.997
+            "rerank_score": 0.999
           }
         ],
         "timings_s": {
-          "route": 1.236,
-          "condense": 0.819,
-          "retrieve": 0.028,
-          "rerank": 0.299,
-          "generate": 1.606
+          "route": 1.333,
+          "condense": 0.787,
+          "retrieve": 0.012,
+          "rerank": 0.073,
+          "generate": 1.276
         }
       }
     ]
@@ -504,10 +505,10 @@
         "sources": [],
         "passages": [],
         "timings_s": {
-          "route": 0.897,
+          "route": 0.682,
           "condense": 0.0,
-          "retrieve": 0.066,
-          "rerank": 0.405
+          "retrieve": 0.014,
+          "rerank": 0.15
         }
       },
       {
@@ -521,46 +522,46 @@
           {
             "source": "Employee_Handbook.pdf",
             "page": 1,
-            "section": null,
+            "section": "1. About Lumora",
             "found_by": "both",
             "vector_rank": 2,
-            "bm25_rank": 2,
-            "rerank_score": 0.121
+            "bm25_rank": 1,
+            "rerank_score": 0.648
+          },
+          {
+            "source": "Company_FAQ.txt",
+            "page": null,
+            "section": null,
+            "found_by": "both",
+            "vector_rank": 1,
+            "bm25_rank": 4,
+            "rerank_score": 0.418
           },
           {
             "source": "Code_of_Conduct.md",
             "page": null,
             "section": "7. Social Media",
-            "found_by": "both",
-            "vector_rank": 1,
-            "bm25_rank": 1,
-            "rerank_score": 0.111
+            "found_by": "vector",
+            "vector_rank": 10,
+            "bm25_rank": null,
+            "rerank_score": 0.14
           },
           {
             "source": "Code_of_Conduct.md",
             "page": null,
-            "section": "1. Our Commitment",
+            "section": "6. Confidentiality",
             "found_by": "both",
-            "vector_rank": 4,
-            "bm25_rank": 4,
-            "rerank_score": 0.06
-          },
-          {
-            "source": "Remote_Work_Policy.docx",
-            "page": null,
-            "section": "1. Work Arrangements",
-            "found_by": "both",
-            "vector_rank": 7,
-            "bm25_rank": 9,
-            "rerank_score": 0.038
+            "vector_rank": 5,
+            "bm25_rank": 7,
+            "rerank_score": 0.111
           }
         ],
         "timings_s": {
-          "route": 1.401,
-          "condense": 0.862,
-          "retrieve": 0.058,
-          "rerank": 0.382,
-          "generate": 1.048
+          "route": 0.793,
+          "condense": 0.849,
+          "retrieve": 0.017,
+          "rerank": 0.1,
+          "generate": 0.977
         }
       }
     ]
@@ -582,19 +583,19 @@
           {
             "source": "Travel_and_Expense_Policy.docx",
             "page": null,
-            "section": "3. Hotel Accommodation",
+            "section": "4. Per Diem",
             "found_by": "both",
             "vector_rank": 1,
             "bm25_rank": 1,
-            "rerank_score": 0.512
+            "rerank_score": 0.897
           }
         ],
         "timings_s": {
-          "route": 1.097,
+          "route": 1.026,
           "condense": 0.0,
-          "retrieve": 0.085,
-          "rerank": 0.479,
-          "generate": 1.006
+          "retrieve": 0.018,
+          "rerank": 0.107,
+          "generate": 0.975
         }
       }
     ]

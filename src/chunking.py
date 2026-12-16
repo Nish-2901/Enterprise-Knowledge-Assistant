@@ -3,11 +3,15 @@
 Plain fixed-size chunks lose context: a chunk saying "up to 10 days may be
 carried forward" doesn't say *what* is carried forward. We therefore:
 
-1. Split with RecursiveCharacterTextSplitter, preferring section and
-   paragraph boundaries.
-2. Detect the section heading each chunk belongs to (carried across PDF
-   page breaks).
-3. Prepend a short header "[Document | Section]" to each chunk, which helps
+1. Cut each document at its section headings first, so a chunk never
+   mixes two sections. (Size-only splitting once put "8. Parental Leave"
+   inside a chunk labelled "7. Casual Leave", and the paternity-leave
+   question retrieved it with a low relevance score.)
+2. Split each section with RecursiveCharacterTextSplitter, preferring
+   paragraph boundaries, only if it is longer than chunk_size.
+3. Carry the last heading across PDF page breaks, so text continuing a
+   section on the next page keeps its section label.
+4. Prepend a short header "[Document | Section]" to each chunk, which helps
    both the embedding model and BM25 match the chunk to the right topic.
 """
 from __future__ import annotations
@@ -42,8 +46,25 @@ def section_for_offset(headings: list[tuple[int, str]], offset: int, fallback: O
     return current
 
 
+def split_into_sections(text: str, fallback: Optional[str]) -> list[tuple[Optional[str], str]]:
+    """Cut text at each heading: [(section, text), ...] in document order.
+
+    Text before the first heading belongs to ``fallback`` (the section carried
+    over from the previous page), or to no section at the start of a file.
+    """
+    headings = find_headings(text)
+    bounds = [0] + [pos for pos, _ in headings] + [len(text)]
+    names = [fallback] + [name for _, name in headings]
+    sections = []
+    for name, begin, end in zip(names, bounds, bounds[1:]):
+        body = text[begin:end].strip()
+        if body:
+            sections.append((name, body))
+    return sections
+
+
 def split_documents(documents, chunk_size: int = 800, chunk_overlap: int = 150):
-    """Split loaded Documents into chunks with section metadata and stable IDs."""
+    """Split loaded Documents into section-pure chunks with stable IDs."""
     from langchain_core.documents import Document
     from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -51,7 +72,6 @@ def split_documents(documents, chunk_size: int = 800, chunk_overlap: int = 150):
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
         separators=["\n## ", "\n# ", "\n\n", "\n", ". ", " ", ""],
-        add_start_index=True,
     )
 
     chunks: list[Document] = []
@@ -60,28 +80,17 @@ def split_documents(documents, chunk_size: int = 800, chunk_overlap: int = 150):
 
     for doc in documents:
         source = doc.metadata["source"]
-        headings = find_headings(doc.page_content)
-        fallback = carry_section.get(source)
-
-        for piece in splitter.split_documents([doc]):
-            start = piece.metadata.pop("start_index", 0)
-            # Use the heading in force at the *end* of the overlap region so a
-            # chunk that starts just before a new heading is labelled correctly.
-            probe = start + min(chunk_overlap, len(piece.page_content) // 2)
-            section = section_for_offset(headings, probe, fallback)
-
-            idx = counters.get(source, 0)
-            counters[source] = idx + 1
-
+        for section, body in split_into_sections(doc.page_content, carry_section.get(source)):
             header = f"[{doc.metadata['title']}" + (f" | {section}]" if section else "]")
-            chunks.append(
-                Document(
-                    page_content=f"{header}\n{piece.page_content.strip()}",
-                    metadata={**piece.metadata, "section": section, "chunk_id": f"{source}::{idx:04d}"},
+            for piece in splitter.split_text(body):
+                idx = counters.get(source, 0)
+                counters[source] = idx + 1
+                chunks.append(
+                    Document(
+                        page_content=f"{header}\n{piece.strip()}",
+                        metadata={**doc.metadata, "section": section, "chunk_id": f"{source}::{idx:04d}"},
+                    )
                 )
-            )
-
-        if headings:
-            carry_section[source] = headings[-1][1]
+            carry_section[source] = section
 
     return chunks

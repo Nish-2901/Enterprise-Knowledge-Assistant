@@ -4,7 +4,7 @@ Run:  pytest -q
 """
 from types import SimpleNamespace
 
-from src.chunking import find_headings, section_for_offset
+from src.chunking import find_headings, section_for_offset, split_documents, split_into_sections
 from src.citations import (
     NOT_FOUND_MESSAGE,
     build_sources,
@@ -81,6 +81,31 @@ def test_heading_detection_and_carry_over():
     assert [h for _, h in heads] == ["3. Annual Leave", "4. Carry-Forward of Annual Leave"]
     assert section_for_offset(heads, text.index("Up to"), None) == "4. Carry-Forward of Annual Leave"
     assert section_for_offset(heads, 0, "2. Previous Page") == "2. Previous Page"
+
+
+def test_sections_are_split_at_headings_with_page_carry_over():
+    text = "continued from last page.\n7. Casual Leave\nSix days.\n8. Parental Leave\nPaternity: 10 days.\n"
+    assert split_into_sections(text, "6. Sick Leave") == [
+        ("6. Sick Leave", "continued from last page."),
+        ("7. Casual Leave", "7. Casual Leave\nSix days."),
+        ("8. Parental Leave", "8. Parental Leave\nPaternity: 10 days."),
+    ]
+
+
+def test_chunks_never_mix_sections():
+    page1 = SimpleNamespace(page_content="1. Annual Leave\n24 days.\n7. Casual Leave\nSix days a year.",
+                            metadata={"source": "L.pdf", "title": "Leave Policy", "page": 1})
+    page2 = SimpleNamespace(page_content="lapses at year end.\n8. Parental Leave\nPaternity leave: 10 working days.",
+                            metadata={"source": "L.pdf", "title": "Leave Policy", "page": 2})
+    from langchain_core.documents import Document
+    docs = [Document(page_content=p.page_content, metadata=p.metadata) for p in (page1, page2)]
+    chunks = split_documents(docs, chunk_size=800, chunk_overlap=100)
+    by_section = {c.metadata["section"]: c.page_content for c in chunks}
+    assert by_section["8. Parental Leave"].startswith("[Leave Policy | 8. Parental Leave]")
+    assert "Paternity" not in "".join(v for k, v in by_section.items() if k != "8. Parental Leave")
+    # the page-2 continuation stays with the section it continues
+    assert [c.metadata["section"] for c in chunks if "lapses" in c.page_content] == ["7. Casual Leave"]
+    assert len({c.metadata["chunk_id"] for c in chunks}) == len(chunks)
 
 
 def test_markdown_headings_and_sentences_not_headings():

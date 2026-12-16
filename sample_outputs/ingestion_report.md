@@ -2,9 +2,9 @@
 
 - Files indexed: 8
 - Pages/sections loaded: 10
-- Chunks created: 33 (size 800, overlap 150)
+- Chunks created: 82 (size 800, overlap 150)
 - Embedding model: sentence-transformers/all-MiniLM-L6-v2
-- Time: 41.3s
+- Time: 9.9s
 
 ## Files
 

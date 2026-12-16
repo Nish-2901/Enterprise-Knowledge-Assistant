@@ -31,7 +31,7 @@ Documents in `data/documents/` are loaded, split into section-aware chunks, embe
 
 The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversations, a sources panel and retrieval details.
 
-**Results on the sample data** (`sample_outputs/`): all 14 sample questions answered correctly, including 2 correctly refused as not in the documents; hybrid search + reranking reaches **Hit@4 = 1.00 and MRR = 1.00** on an 18-question labelled set, against MRR 0.84 for BM25 alone.
+**Results on the sample data** (`sample_outputs/`): all 14 sample questions answered correctly, including 2 correctly refused as not in the documents; hybrid search + reranking reaches **Hit@4 = 1.00 and MRR = 1.00** on an 18-question labelled set, against MRR 0.82 for BM25 alone and 0.89 for hybrid search without reranking.
 
 ## 3. Technology stack
 
@@ -131,7 +131,9 @@ Take the follow-up **"What about carry-forward?"** asked after a question about 
 
 ## 7. Approach and design decisions
 
-**Section-aware chunking with contextual headers.** A chunk saying "up to 10 days may be carried forward" is meaningless without knowing it's about annual leave. Each chunk records the section heading it belongs to (carried across PDF page breaks) and is prefixed with `[Leave Policy | 4. Carry-Forward of Annual Leave]`. That helps both embeddings and BM25 match the right topic. Chunk size is 800 characters with 150 overlap: big enough to hold a full policy rule, small enough that 4 chunks fit comfortably in a small local model's context.
+**Section-aware chunking with contextual headers.** A chunk saying "up to 10 days may be carried forward" is meaningless without knowing it's about annual leave. Each document is first cut at its section headings, so **a chunk never mixes two sections**; only sections longer than 800 characters are split further (150 overlap). Text that continues a section on the next PDF page keeps that section's label. Every chunk is prefixed with `[Leave Policy | 4. Carry-Forward of Annual Leave]`, which helps both embeddings and BM25 match the right topic.
+
+An earlier version split by size alone and only *labelled* each chunk with the section it started in. The short "8. Parental Leave" section ended up inside a chunk labelled "7. Casual Leave", so "How much time off do new dads get?" retrieved it with a low relevance score, ranked second behind Bereavement Leave. Splitting at headings fixed this: the paternity chunk is now correctly labelled and ranks first (relevance for "How much time off do new dads receive?" went from 0.07 to 0.26). The index grew from 33 to 82 smaller, single-topic chunks.
 
 **Why hybrid search.** Embeddings capture meaning: "time off for new dads" finds *paternity leave*. They're weak on exact tokens such as policy codes (`FIN-POL-007`), product names (`GlobalProtect`) and acronyms (`PF`, `LOP`). BM25 is the reverse. The custom BM25 tokenizer keeps hyphenated codes whole *and* indexes their parts, so both `hr-pol-003` and `carry-forward` match.
 
@@ -150,7 +152,7 @@ Take the follow-up **"What about carry-forward?"** asked after a question about 
 
 **Routing questions about the conversation.** A question like "what did I ask before?" isn't in any document, so sending it through retrieval always produced "not found". A short router prompt first labels each message DOCS or CHAT. CHAT messages (questions about the chat, greetings, thanks) are answered from the conversation history only and are labelled *Answered from our conversation* in the UI; the prompt forbids adding policy facts that weren't already discussed. Anything ambiguous, and any factual question about the company, defaults to DOCS so it still goes through the grounded, cited pipeline.
 
-**Choosing the relevance threshold (0.01).** Reranker scores alone don't separate answerable from unanswerable questions cleanly: the correct paternity-leave passage for "time off for new dads" scored 0.0197, while the irrelevant top passage for "Who is the CEO?" scored 0.12. So the threshold is set low (0.01) as a cheap first filter that skips the LLM only when nothing is even slightly related, and the grounding prompt (layer 2) makes the final call. With 0.02 the paternity question was wrongly refused; with 0.01 all 14 sample questions are handled correctly.
+**Choosing the relevance threshold (0.01).** Reranker scores alone don't separate answerable from unanswerable questions cleanly: before the chunking fix, the correct paternity-leave passage for "time off for new dads" scored 0.0197, while the irrelevant top passage for "Who is the CEO?" scored 0.12. So the threshold is set low (0.01) as a cheap first filter that skips the LLM only when nothing is even slightly related, and the grounding prompt (layer 2) makes the final call. With 0.02 the paternity question was wrongly refused; with 0.01 all 14 sample questions are handled correctly.
 
 **Keeping API usage low.** Each question costs one short routing call plus one answer call; follow-ups add one call to rewrite the question. If no passage passes the relevance threshold, the answer step is skipped entirely. On Gemini's free tier, 429 rate-limit errors are retried automatically and otherwise shown as a clear message.
 
