@@ -1,6 +1,6 @@
 # Sample Q&A transcript
 
-Generated 2026-12-17 01:04 with LLM `openai/gpt-4o-mini`, embeddings `sentence-transformers/all-MiniLM-L6-v2`, reranker `cross-encoder/ms-marco-MiniLM-L-6-v2` on Windows.
+Generated 2026-12-17 01:16 with LLM `openai/gpt-4o-mini`, embeddings `sentence-transformers/all-MiniLM-L6-v2`, reranker `cross-encoder/ms-marco-MiniLM-L-6-v2` on Windows.
 
 ## Memory: follow-up questions about leave
 
@@ -18,7 +18,7 @@ Generated 2026-12-17 01:04 with LLM `openai/gpt-4o-mini`, embeddings `sentence-t
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 3.1s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 2.9s.</sub>
 
 **User:** What about carry-forward?
 
@@ -33,7 +33,7 @@ Sources:
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 4.5s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 4.3s.</sub>
 
 **User:** And what happens to those days if I resign?
 
@@ -44,7 +44,7 @@ Sources:
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 3.3s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both), Leave_Policy.pdf (both). Total time 3.1s.</sub>
 
 ---
 
@@ -59,7 +59,7 @@ Sources:
 Sources:
 - Leave_Policy.pdf (p. 1)
 
-<sub>Context passages: Leave_Policy.pdf (both), Benefits_Guide.pdf (both), Leave_Policy.pdf (keyword), Leave_Policy.pdf (both). Total time 2.5s.</sub>
+<sub>Context passages: Leave_Policy.pdf (both), Benefits_Guide.pdf (both), Leave_Policy.pdf (keyword), Leave_Policy.pdf (keyword). Total time 2.0s.</sub>
 
 **User:** What is the hotel limit in tier-1 cities?
 
@@ -68,13 +68,13 @@ Sources:
 Sources:
 - Travel_and_Expense_Policy.docx
 
-<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 3.1s.</sub>
+<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 2.8s.</sub>
 
 **User:** What did I ask you before?
 
 *Routed to conversation history (no document search).*
 
-**Assistant:** You asked about the number of days of sick leave you get and the hotel limit in tier-1 cities.
+**Assistant:** You asked about the number of days of sick leave you get and the hotel limit in tier-1 cities. I provided the information that employees receive 12 days of paid sick leave per leave year and that the hotel limit per night in tier-1 cities is INR 8,000. If you have more questions, feel free to ask!
 
 ---
 
@@ -95,7 +95,7 @@ Stays above these limits require manager approval with justification [2].
 Sources:
 - Travel_and_Expense_Policy.docx
 
-<sub>Context passages: Travel_and_Expense_Policy.docx (both), Travel_and_Expense_Policy.docx (both). Total time 2.3s.</sub>
+<sub>Context passages: Travel_and_Expense_Policy.docx (both), Travel_and_Expense_Policy.docx (both). Total time 3.1s.</sub>
 
 ---
 
@@ -110,7 +110,7 @@ Sources:
 Sources:
 - Leave_Policy.pdf (p. 2)
 
-<sub>Context passages: Leave_Policy.pdf (vector). Total time 2.5s.</sub>
+<sub>Context passages: Leave_Policy.pdf (vector). Total time 2.4s.</sub>
 
 ---
 
@@ -120,9 +120,13 @@ Sources:
 
 **User:** My VPN isn't working. What should I do, and what are the VPN rules?
 
-**Assistant:** To resolve your VPN issue, use the self-service reset at password.lumora.example. If the VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1].
+**Assistant:** To resolve your VPN issue, you should:
+
+- Use the self-service reset at password.lumora.example.
+- If the VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1].
 
 Regarding VPN rules:
+
 - Access to internal systems from outside the office requires the GlobalProtect VPN [3].
 - Public Wi-Fi may only be used with the VPN connected [3].
 - Employees must follow the IT and Information Security Policy, which includes the use of the VPN [2].
@@ -132,7 +136,7 @@ Sources:
 - IT_Security_Policy.docx
 - Remote_Work_Policy.docx
 
-<sub>Context passages: Company_FAQ.txt (both), Remote_Work_Policy.docx (both), IT_Security_Policy.docx (both). Total time 3.6s.</sub>
+<sub>Context passages: Company_FAQ.txt (both), Remote_Work_Policy.docx (both), IT_Security_Policy.docx (both). Total time 3.4s.</sub>
 
 ---
 
@@ -147,7 +151,7 @@ Sources:
 Sources:
 - Remote_Work_Policy.docx
 
-<sub>Context passages: Remote_Work_Policy.docx (both), Remote_Work_Policy.docx (both), Employee_Handbook.pdf (both), Remote_Work_Policy.docx (both). Total time 1.9s.</sub>
+<sub>Context passages: Remote_Work_Policy.docx (both), Remote_Work_Policy.docx (both), Employee_Handbook.pdf (both), Remote_Work_Policy.docx (both). Total time 2.4s.</sub>
 
 **User:** Can I accept a gift from a vendor?
 
@@ -156,7 +160,7 @@ Sources:
 Sources:
 - Code_of_Conduct.md
 
-<sub>Context passages: Code_of_Conduct.md (both). Total time 3.5s.</sub>
+<sub>Context passages: Code_of_Conduct.md (both). Total time 2.8s.</sub>
 
 ---
 
@@ -172,7 +176,7 @@ Sources:
 
 **Assistant:** I couldn't find this information in the available company documents. Please contact HR (hr@lumora.example) or the IT Service Desk for help.
 
-<sub>Context passages: Employee_Handbook.pdf (both), Company_FAQ.txt (both), Code_of_Conduct.md (vector), Code_of_Conduct.md (both). Total time 2.7s.</sub>
+<sub>Context passages: Employee_Handbook.pdf (both), Company_FAQ.txt (both), Code_of_Conduct.md (vector), Code_of_Conduct.md (both). Total time 3.1s.</sub>
 
 ---
 
@@ -187,6 +191,6 @@ Sources:
 Sources:
 - Travel_and_Expense_Policy.docx
 
-<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 2.1s.</sub>
+<sub>Context passages: Travel_and_Expense_Policy.docx (both). Total time 2.2s.</sub>
 
 ---

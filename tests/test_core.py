@@ -93,7 +93,7 @@ def test_sections_are_split_at_headings_with_page_carry_over():
 
 
 def test_chunks_never_mix_sections():
-    page1 = SimpleNamespace(page_content="1. Annual Leave\n24 days.\n7. Casual Leave\nSix days a year.",
+    page1 = SimpleNamespace(page_content="1. Annual Leave\n24 days.\n7. Casual Leave\nSix days a year.\n",
                             metadata={"source": "L.pdf", "title": "Leave Policy", "page": 1})
     page2 = SimpleNamespace(page_content="lapses at year end.\n8. Parental Leave\nPaternity leave: 10 working days.",
                             metadata={"source": "L.pdf", "title": "Leave Policy", "page": 2})
@@ -106,6 +106,17 @@ def test_chunks_never_mix_sections():
     # the page-2 continuation stays with the section it continues
     assert [c.metadata["section"] for c in chunks if "lapses" in c.page_content] == ["7. Casual Leave"]
     assert len({c.metadata["chunk_id"] for c in chunks}) == len(chunks)
+
+
+def test_heading_alone_at_page_end_makes_no_chunk_but_labels_next_page():
+    from langchain_core.documents import Document
+    page1 = Document(page_content="6. Sick Leave\nTwelve days.\n7. Casual Leave\n",
+                     metadata={"source": "L.pdf", "title": "Leave Policy", "page": 1})
+    page2 = Document(page_content="Employees receive 6 days of casual leave.\n",
+                     metadata={"source": "L.pdf", "title": "Leave Policy", "page": 2})
+    chunks = split_documents([page1, page2], chunk_size=800, chunk_overlap=100)
+    assert [(c.metadata["section"], c.metadata["page"]) for c in chunks] == [
+        ("6. Sick Leave", 1), ("7. Casual Leave", 2)]
 
 
 def test_markdown_headings_and_sentences_not_headings():

@@ -45,17 +45,17 @@
             "page": 2,
             "section": "7. Casual Leave",
             "found_by": "both",
-            "vector_rank": 7,
+            "vector_rank": 6,
             "bm25_rank": 3,
             "rerank_score": 0.998
           }
         ],
         "timings_s": {
-          "route": 1.047,
+          "route": 0.787,
           "condense": 0.0,
-          "retrieve": 0.015,
-          "rerank": 0.111,
-          "generate": 1.946
+          "retrieve": 0.011,
+          "rerank": 0.105,
+          "generate": 1.992
         }
       },
       {
@@ -106,11 +106,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.648,
-          "condense": 0.759,
-          "retrieve": 0.012,
-          "rerank": 0.147,
-          "generate": 1.935
+          "route": 1.238,
+          "condense": 0.911,
+          "retrieve": 0.017,
+          "rerank": 0.128,
+          "generate": 2.005
         }
       },
       {
@@ -161,11 +161,11 @@
           }
         ],
         "timings_s": {
-          "route": 0.737,
-          "condense": 0.815,
-          "retrieve": 0.014,
-          "rerank": 0.135,
-          "generate": 1.596
+          "route": 0.818,
+          "condense": 0.772,
+          "retrieve": 0.01,
+          "rerank": 0.144,
+          "generate": 1.33
         }
       }
     ]
@@ -214,19 +214,19 @@
           {
             "source": "Leave_Policy.pdf",
             "page": 2,
-            "section": "7. Casual Leave",
-            "found_by": "both",
-            "vector_rank": 3,
-            "bm25_rank": 5,
-            "rerank_score": 0.367
+            "section": "8. Parental Leave",
+            "found_by": "keyword",
+            "vector_rank": null,
+            "bm25_rank": 10,
+            "rerank_score": 0.424
           }
         ],
         "timings_s": {
-          "route": 1.421,
+          "route": 0.714,
           "condense": 0.0,
-          "retrieve": 0.013,
-          "rerank": 0.118,
-          "generate": 0.903
+          "retrieve": 0.01,
+          "rerank": 0.133,
+          "generate": 1.187
         }
       },
       {
@@ -250,24 +250,24 @@
           }
         ],
         "timings_s": {
-          "route": 1.026,
-          "condense": 0.716,
-          "retrieve": 0.009,
-          "rerank": 0.168,
-          "generate": 1.154
+          "route": 0.619,
+          "condense": 0.837,
+          "retrieve": 0.01,
+          "rerank": 0.18,
+          "generate": 1.125
         }
       },
       {
         "question": "What did I ask you before?",
         "route": "chat",
         "standalone_question": "What did I ask you before?",
-        "answer": "You asked about the number of days of sick leave you get and the hotel limit in tier-1 cities.",
+        "answer": "You asked about the number of days of sick leave you get and the hotel limit in tier-1 cities. I provided the information that employees receive 12 days of paid sick leave per leave year and that the hotel limit per night in tier-1 cities is INR 8,000. If you have more questions, feel free to ask!",
         "found": true,
         "sources": [],
         "passages": [],
         "timings_s": {
-          "route": 0.716,
-          "generate": 1.033
+          "route": 0.73,
+          "generate": 1.254
         }
       }
     ]
@@ -306,11 +306,11 @@
           }
         ],
         "timings_s": {
-          "route": 0.708,
+          "route": 1.309,
           "condense": 0.0,
-          "retrieve": 0.013,
+          "retrieve": 0.012,
           "rerank": 0.103,
-          "generate": 1.523
+          "generate": 1.695
         }
       }
     ]
@@ -340,11 +340,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.254,
+          "route": 1.028,
           "condense": 0.0,
-          "retrieve": 0.011,
-          "rerank": 0.132,
-          "generate": 1.06
+          "retrieve": 0.015,
+          "rerank": 0.216,
+          "generate": 1.157
         }
       }
     ]
@@ -357,7 +357,7 @@
         "question": "My VPN isn't working. What should I do, and what are the VPN rules?",
         "route": "docs",
         "standalone_question": "My VPN isn't working. What should I do, and what are the VPN rules?",
-        "answer": "To resolve your VPN issue, use the self-service reset at password.lumora.example. If the VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1].\n\nRegarding VPN rules:\n- Access to internal systems from outside the office requires the GlobalProtect VPN [3].\n- Public Wi-Fi may only be used with the VPN connected [3].\n- Employees must follow the IT and Information Security Policy, which includes the use of the VPN [2].",
+        "answer": "To resolve your VPN issue, you should:\n\n- Use the self-service reset at password.lumora.example.\n- If the VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1].\n\nRegarding VPN rules:\n\n- Access to internal systems from outside the office requires the GlobalProtect VPN [3].\n- Public Wi-Fi may only be used with the VPN connected [3].\n- Employees must follow the IT and Information Security Policy, which includes the use of the VPN [2].",
         "found": true,
         "sources": [
           "Company_FAQ.txt",
@@ -394,11 +394,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.136,
+          "route": 1.106,
           "condense": 0.0,
-          "retrieve": 0.013,
-          "rerank": 0.136,
-          "generate": 2.298
+          "retrieve": 0.014,
+          "rerank": 0.262,
+          "generate": 2.043
         }
       }
     ]
@@ -455,11 +455,11 @@
           }
         ],
         "timings_s": {
-          "route": 0.922,
+          "route": 1.334,
           "condense": 0.0,
-          "retrieve": 0.018,
-          "rerank": 0.111,
-          "generate": 0.894
+          "retrieve": 0.016,
+          "rerank": 0.107,
+          "generate": 0.897
         }
       },
       {
@@ -483,11 +483,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.333,
-          "condense": 0.787,
+          "route": 0.719,
+          "condense": 0.819,
           "retrieve": 0.012,
-          "rerank": 0.073,
-          "generate": 1.276
+          "rerank": 0.074,
+          "generate": 1.147
         }
       }
     ]
@@ -505,10 +505,10 @@
         "sources": [],
         "passages": [],
         "timings_s": {
-          "route": 0.682,
+          "route": 1.307,
           "condense": 0.0,
-          "retrieve": 0.014,
-          "rerank": 0.15
+          "retrieve": 0.015,
+          "rerank": 0.156
         }
       },
       {
@@ -557,11 +557,11 @@
           }
         ],
         "timings_s": {
-          "route": 0.793,
-          "condense": 0.849,
-          "retrieve": 0.017,
-          "rerank": 0.1,
-          "generate": 0.977
+          "route": 1.165,
+          "condense": 0.833,
+          "retrieve": 0.014,
+          "rerank": 0.101,
+          "generate": 1.01
         }
       }
     ]
@@ -591,11 +591,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.026,
+          "route": 0.905,
           "condense": 0.0,
-          "retrieve": 0.018,
-          "rerank": 0.107,
-          "generate": 0.975
+          "retrieve": 0.015,
+          "rerank": 0.081,
+          "generate": 1.16
         }
       }
     ]

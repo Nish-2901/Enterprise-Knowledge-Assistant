@@ -81,6 +81,11 @@ def split_documents(documents, chunk_size: int = 800, chunk_overlap: int = 150):
     for doc in documents:
         source = doc.metadata["source"]
         for section, body in split_into_sections(doc.page_content, carry_section.get(source)):
+            carry_section[source] = section
+            if body.lstrip("#").strip() == section:
+                # Heading alone at the foot of a page: its text is on the next
+                # page and is labelled through carry_section, so no chunk here.
+                continue
             header = f"[{doc.metadata['title']}" + (f" | {section}]" if section else "]")
             for piece in splitter.split_text(body):
                 idx = counters.get(source, 0)
@@ -91,6 +96,5 @@ def split_documents(documents, chunk_size: int = 800, chunk_overlap: int = 150):
                         metadata={**doc.metadata, "section": section, "chunk_id": f"{source}::{idx:04d}"},
                     )
                 )
-            carry_section[source] = section
 
     return chunks

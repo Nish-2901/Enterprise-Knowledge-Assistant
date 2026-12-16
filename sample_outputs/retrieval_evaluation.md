@@ -1,6 +1,6 @@
 # Retrieval evaluation
 
-18 labelled questions over 82 chunks. Hit@4: correct document in the top 4. MRR: mean reciprocal rank of the correct document. Top-1 has answer: the first chunk contains the expected fact.
+18 labelled questions over 81 chunks. Hit@4: correct document in the top 4. MRR: mean reciprocal rank of the correct document. Top-1 has answer: the first chunk contains the expected fact.
 
 | Strategy | Hit@4 | MRR | Top-1 has answer |
 |---|---|---|---|
