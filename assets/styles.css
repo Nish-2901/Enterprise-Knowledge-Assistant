@@ -118,3 +118,9 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div:firs
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: .92rem;
 }
 .st-key-chat_list .stButton button > div { min-width: 0; justify-content: flex-start; }
+
+/* ---------- Conversation ID under the title ---------- */
+.lka-conv-id { color: #6B7772; font-size: .85rem; margin: -.35rem 0 .5rem; }
+.lka-conv-id code {
+  background: #E4EEE8; color: #1F4A3F; border-radius: 6px; padding: .1rem .4rem; font-size: .82rem;
+}

@@ -25,6 +25,7 @@ from src.schemas import IndexNotFoundError, LLMConfigError, RAGResponse, SourceR
 from src.ui_components import (
     STARTER_TOPICS,
     app_title,
+    conversation_badge,
     hero,
     inject_styles,
     login_intro,
@@ -74,6 +75,7 @@ def open_conversation(conversation: Conversation | None) -> None:
     st.session_state.memory = ConversationMemory.from_messages(messages, settings.memory_turns)
     if conversation:
         st.query_params["chat"] = conversation.id
+        logger.info("Opened conversation %s (%d messages)", conversation.id, len(messages))
     else:
         st.query_params.pop("chat", None)
 
@@ -125,6 +127,9 @@ def persist_conversation() -> None:
     except OSError:
         logger.exception("Couldn't save conversation for %s", user)
         return
+    if saved.id != cid:
+        logger.info("Started conversation %s for %s", saved.id, user)
+    logger.info("Saved conversation %s for %s (%d messages)", saved.id, user, len(saved.messages))
     st.session_state.conversation_id = saved.id
     st.query_params["chat"] = saved.id
 
@@ -397,6 +402,8 @@ def main() -> None:
             if st.button("Build index now", type="primary"):
                 rebuild_index()
         st.stop()
+
+    conversation_badge(st.session_state.conversation_id)
 
     if st.session_state.messages:
         msgs = st.session_state.messages

@@ -212,7 +212,7 @@ python scripts/generate_sample_docs.py       # regenerate the sample documents
 ### Using the interface
 
 - **Sign in with your name.** The app greets you by name and remembers you. The name and the open chat are kept in the page URL (`?user=<name>&chat=<id>`) and everything is saved in `storage/users.json`, so a browser refresh or a later visit brings you back. **Switch user** in the sidebar signs out.
-- **Chat like a chatbot.** **New chat** starts a fresh conversation; **Recent chats** lists your past conversations (titled by their first question, newest first, up to 30 kept). Click one to reopen it and keep going: its memory is rebuilt, so follow-ups like "what about carry-forward?" still work.
+- **Chat like a chatbot.** **New chat** starts a fresh conversation; **Recent chats** lists your past conversations (titled by their first question, newest first, up to 30 kept). Click one to reopen it and keep going: its memory is rebuilt, so follow-ups like "what about carry-forward?" still work. Each saved conversation has a unique **conversation ID**, shown under the title, kept in the URL (`&chat=<id>`) and written to `logs/app.log` when it is started, saved or reopened.
 - **Ask about the conversation itself.** "What did I ask before?", "Summarise our chat", greetings and thanks are answered from the chat history (marked *Answered from our conversation*) instead of searching the documents. A small router prompt decides this, and defaults to document search when unsure.
 - Ask questions in the chat box, or click one of the four starter cards.
 - **Sources** under each answer lists the cited documents with page, section and a snippet.

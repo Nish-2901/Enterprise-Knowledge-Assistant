@@ -64,6 +64,15 @@ def app_title() -> None:
     st.html('<h1 class="lka-title">Lumora Knowledge Assistant</h1>')
 
 
+def conversation_badge(conversation_id: str | None) -> None:
+    """Shows which saved conversation is open (it is assigned on the first answer)."""
+    if conversation_id:
+        body = f'Conversation ID: <code>{escape(conversation_id)}</code>'
+    else:
+        body = "New conversation: an ID is assigned when you send your first message"
+    st.html(f'<div class="lka-conv-id">{body}</div>')
+
+
 def hero(user_name: str, returning: bool) -> None:
     eyebrow = '<p class="lka-eyebrow">Welcome back</p>' if returning else ""
     st.html(f"""
