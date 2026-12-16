@@ -46,10 +46,11 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | Fusion | Weighted Reciprocal Rank Fusion (own implementation, `src/fusion.py`) |
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2`, run locally |
 | LLM | Google Gemini (`gemini-2.5-flash`, free tier) or OpenAI (`gpt-4o-mini`), chosen by API key |
-| Memory | LangChain `InMemoryChatMessageHistory` (sliding window) + JSON file for saved chats |
+| Memory | LangChain `InMemoryChatMessageHistory` (sliding window) for the LLM |
+| Saved chats | SQLite (Python's built-in `sqlite3`, file `storage/chats.db`); a JSON-file store is kept as an alternative |
 | UI | Streamlit |
 | Config | `python-dotenv` + `.env` file, validated in `config.py` |
-| Testing | pytest (40 tests) |
+| Testing | pytest (53 tests) |
 | Sample-data tooling | reportlab, python-docx (to generate the sample documents) |
 
 ---
@@ -63,7 +64,7 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | Uses GenAI frameworks from the program | LangChain loaders, text splitters, `HuggingFaceEmbeddings`, `FAISS`, `BM25Retriever`, `ChatPromptTemplate`, LCEL chains, `InMemoryChatMessageHistory` |
 | No paid services required | Works fully on Gemini's free tier; OpenAI is supported for learners who have access |
 | OpenAI/Gemini allowed, no complex infrastructure | One API key in `.env`; no servers, databases or Docker: `pip install`, then run |
-| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 40 unit tests |
+| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 53 unit tests |
 | README with architecture, setup, approach, run steps | This file |
 | Source code + sample input + sample output | `src/`, `data/documents/` (8 documents, 4 formats), `sample_data/sample_questions.json`, `sample_outputs/` |
 
@@ -75,9 +76,9 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | 2. Basic retrieval | FAISS cosine-similarity search | `src/retrieval.py` |
 | 3. Hybrid search | BM25 + vector search fused with weighted Reciprocal Rank Fusion | `src/retrieval.py`, `src/fusion.py` |
 | 4. Reranking | Cross-encoder rescoring of fused candidates → top N to the LLM | `src/reranker.py` |
-| 5. Conversational memory | Windowed LangChain chat history + condense-question chain before retrieval; saved per user and per conversation; router answers questions about the chat from history | `src/memory.py`, `src/prompts.py`, `src/routing.py`, `src/user_store.py` |
+| 5. Conversational memory | Windowed LangChain chat history + condense-question chain before retrieval; saved per user and per conversation; router answers questions about the chat from history | `src/memory.py`, `src/prompts.py`, `src/routing.py`, `src/sqlite_store.py` |
 | 6. Source citations | Inline `[n]` citations, parsed and verified; sources listed with page and section | `src/citations.py` |
-| 7. Streamlit UI | Name sign-in remembered across refreshes and visits, starter cards, chat, saved history, clear conversation, sources panel, error messages, retrieval details, index rebuild | `app.py`, `src/user_store.py`, `src/ui_components.py` |
+| 7. Streamlit UI | Name sign-in remembered across refreshes and visits, starter cards, chat, saved history, clear conversation, sources panel, error messages, retrieval details, index rebuild | `app.py`, `src/sqlite_store.py`, `src/ui_components.py` |
 | 8. Hallucination handling | Relevance threshold, grounding prompt with fixed refusal, refusal detection | `src/rag_pipeline.py`, `src/prompts.py` |
 
 ---
@@ -154,6 +155,8 @@ An earlier version split by size alone and only *labelled* each chunk with the s
 
 **Choosing the relevance threshold (0.01).** Reranker scores alone don't separate answerable from unanswerable questions cleanly: before the chunking fix, the correct paternity-leave passage for "time off for new dads" scored 0.0197, while the irrelevant top passage for "Who is the CEO?" scored 0.12. So the threshold is set low (0.01) as a cheap first filter that skips the LLM only when nothing is even slightly related, and the grounding prompt (layer 2) makes the final call. With 0.02 the paternity question was wrongly refused; with 0.01 all 14 sample questions are handled correctly.
 
+**Saving chats in SQLite.** Chats first lived in one JSON file. That's easy to read, but every save rewrites the whole file, and its lock only works inside one process, so two app processes could overwrite each other's saves. They now live in SQLite (`src/sqlite_store.py`), which ships with Python and stores everything in one file, so the app still needs no server or installation. There are three tables: `users`, `conversations` (the conversation ID is the primary key) and `messages`, with foreign keys so deleting a conversation deletes its messages. SQLite locks the database file itself, so separate sessions and even separate processes can save at the same time; WAL mode lets them keep reading while one writes. Each save runs in one transaction, so a chat is never half-saved. Each call opens its own connection, because Streamlit serves sessions from different threads. Every query filters by user, so one user can't open or overwrite another's conversation by guessing its ID. Both stores implement the same `ChatStore` interface, so `app.py` doesn't depend on which one is used. On the first start with SQLite, chats from the old JSON file are imported once (IDs, titles and timestamps kept) and the JSON file is left as a backup.
+
 **Keeping API usage low.** Each question costs one short routing call plus one answer call; follow-ups add one call to rewrite the question. If no passage passes the relevance threshold, the answer step is skipped entirely. On Gemini's free tier, 429 rate-limit errors are retried automatically and otherwise shown as a clear message.
 
 ## 8. Production-readiness features
@@ -168,7 +171,7 @@ An earlier version split by size alone and only *labelled* each chunk with the s
 | Performance | Models and indexes load once (`st.cache_resource`); the reranker runs only on ~15 candidates; CPU-only |
 | Input safety | Question length limit; context passages are treated as untrusted data in the prompt |
 | Quality measurement | `scripts/evaluate_retrieval.py` reports Hit@4 / MRR per retrieval strategy |
-| Testing | 40 unit tests that run without downloading any model |
+| Testing | 53 unit tests that run without downloading any model, including concurrent writes to the chat database |
 
 ---
 
@@ -211,9 +214,19 @@ python scripts/generate_sample_docs.py       # regenerate the sample documents
 
 **Using your own documents:** put PDF, DOCX, TXT or MD files in `data/documents/` and click **Rebuild index** in the sidebar (or rerun `python ingest.py`).
 
+### Letting other people on your network use it
+
+Several people can use one running app at the same time: each browser tab gets its own session, and their chats are saved safely in the shared SQLite database. To let colleagues on the same network connect, start it with:
+
+```bash
+streamlit run app.py --server.address 0.0.0.0
+```
+
+and share `http://<your-computer's-IP>:8501` (Windows may ask to allow Python through the firewall). Sign-in is a name only, so do this only on a trusted network.
+
 ### Using the interface
 
-- **Sign in with your name.** The app greets you by name and remembers you. The name and the open chat are kept in the page URL (`?user=<name>&chat=<id>`) and everything is saved in `storage/users.json`, so a browser refresh or a later visit brings you back. **Switch user** in the sidebar signs out.
+- **Sign in with your name.** The app greets you by name and remembers you. The name and the open chat are kept in the page URL (`?user=<name>&chat=<id>`) and everything is saved in a SQLite database, `storage/chats.db`, so a browser refresh or a later visit brings you back. **Switch user** in the sidebar signs out.
 - **Chat like a chatbot.** **New chat** starts a fresh conversation; **Recent chats** lists your past conversations (titled by their first question, newest first, up to 30 kept). Click one to reopen it and keep going: its memory is rebuilt, so follow-ups like "what about carry-forward?" still work. Each saved conversation has a unique **conversation ID**, shown under the title, kept in the URL (`&chat=<id>`) and written to `logs/app.log` when it is started, saved or reopened.
 - **Ask about the conversation itself.** "What did I ask before?", "Summarise our chat", greetings and thanks are answered from the chat history (marked *Answered from our conversation*) instead of searching the documents. A small router prompt decides this, and defaults to document search when unsure.
 - Ask questions in the chat box, or click one of the four starter cards.
@@ -256,7 +269,9 @@ enterprise-knowledge-assistant/
 │   ├── reranker.py               Cross-encoder + fallback
 │   ├── memory.py                 Windowed conversation memory
 │   ├── routing.py                Documents-vs-conversation routing
-│   ├── user_store.py             Usernames + saved conversations (JSON)
+│   ├── user_store.py             Chat data classes, ChatStore interface, JSON store
+│   ├── sqlite_store.py           SQLite chat store (default)
+│   ├── chat_store.py             Picks the store from CHAT_STORE; imports old JSON chats once
 │   ├── ui_components.py          Icons, hero, starter cards (HTML)
 │   ├── prompts.py                Condense + grounded-answer prompts
 │   ├── llm.py                    Gemini / OpenAI factory + error mapping
@@ -269,7 +284,7 @@ enterprise-knowledge-assistant/
 │   ├── generate_sample_outputs.py Produces sample_outputs/
 │   └── evaluate_retrieval.py     Retrieval strategy comparison
 ├── tests/test_core.py            Unit tests (no models needed)
-├── tests/test_user_store.py      Unit tests for users and saved conversations
+├── tests/test_user_store.py      Unit tests for both chat stores, migration, concurrency
 ├── tests/test_routing_memory.py  Unit tests for routing and memory rebuild
 ├── data/documents/               Sample input documents
 ├── sample_data/                  Sample input questions
@@ -292,12 +307,13 @@ enterprise-knowledge-assistant/
 | `RERANK_TOP_N` | 4 | Passages sent to the LLM |
 | `RERANK_MIN_SCORE` | 0.01 | Relevance threshold (0–1) for "not found" |
 | `MEMORY_TURNS` | 6 | Exchanges kept in memory |
+| `CHAT_STORE` | `sqlite` | Where chats are saved: `sqlite` (`storage/chats.db`) or `json` (`storage/users.json`) |
 
 ## 14. Limitations and future work
 
 - **Scanned PDFs** need OCR (e.g. Tesseract) before ingestion; they're currently reported and skipped.
 - **Sign-in is a name only, not authentication.** Anyone who types the same name sees that user's saved chat. That's fine for a local demo; a real deployment would put SSO in front (e.g. Streamlit's `st.login`).
-- **Saved chats live in one JSON file**, which suits a single machine; a multi-user server would use SQLite or a database.
+- **One machine, one database file.** SQLite handles many simultaneous users of one app server well, but a deployment with several servers would move the chats to a client-server database such as PostgreSQL (the `ChatStore` interface keeps that change to one new class).
 - **Re-indexing is full**, which is fine for dozens of documents; incremental indexing by file hash would scale better.
 - **Data privacy:** retrieved passages are sent to Gemini or OpenAI. Gemini's free tier may use prompts to improve Google products, so real confidential documents would need a paid tier or a self-hosted model.
 - **Free-tier rate limits** can slow bulk runs such as sample-output generation.

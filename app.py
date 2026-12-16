@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import re
+import sqlite3
 from dataclasses import asdict
 
 import streamlit as st
@@ -32,7 +33,8 @@ from src.ui_components import (
     starter_card,
     user_chip,
 )
-from src.user_store import Conversation, UserStore, normalize_username
+from src.chat_store import open_chat_store
+from src.user_store import ChatStore, Conversation, normalize_username
 
 setup_logging(settings.log_dir, settings.log_level)
 logger = logging.getLogger("app")
@@ -53,8 +55,9 @@ def load_assistant():
 
 
 @st.cache_resource
-def get_user_store() -> UserStore:
-    return UserStore(settings.users_path)
+def get_user_store() -> ChatStore:
+    """SQLite by default (storage/chats.db); CHAT_STORE=json uses storage/users.json."""
+    return open_chat_store(settings)
 
 
 # ----------------------------------------------------------------------
@@ -124,8 +127,9 @@ def persist_conversation() -> None:
     ]
     try:
         saved = store.save_conversation(user, conversation)
-    except OSError:
+    except (OSError, sqlite3.Error, PermissionError):
         logger.exception("Couldn't save conversation for %s", user)
+        st.toast("Couldn't save this conversation. The answer is shown but won't be kept.")
         return
     if saved.id != cid:
         logger.info("Started conversation %s for %s", saved.id, user)

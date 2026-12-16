@@ -57,6 +57,11 @@ class Settings:
     # --- Memory ------------------------------------------------------------
     memory_turns: int = int(_env("MEMORY_TURNS", "6"))  # user+assistant pairs kept
 
+    # --- Saved chats -------------------------------------------------------
+    # sqlite = storage/chats.db (default, safe for many users)
+    # json   = storage/users.json (single file, single process)
+    chat_store: str = _env("CHAT_STORE", "sqlite")
+
     def validate(self) -> list[str]:
         """Return a list of configuration problems (empty list = valid)."""
         problems = []
@@ -78,6 +83,8 @@ class Settings:
             problems.append(f"Unknown LLM_PROVIDER '{self.llm_provider}'. Use auto, gemini or openai.")
         if self.memory_turns < 0:
             problems.append("MEMORY_TURNS must be >= 0.")
+        if self.chat_store.lower() not in {"sqlite", "json"}:
+            problems.append(f"Unknown CHAT_STORE '{self.chat_store}'. Use sqlite or json.")
         return problems
 
     @property
@@ -94,8 +101,13 @@ class Settings:
 
     @property
     def users_path(self) -> Path:
-        """Remembered usernames and their recent chats (see src/user_store.py)."""
+        """Saved chats when CHAT_STORE=json (see src/user_store.py)."""
         return self.storage_dir / "users.json"
+
+    @property
+    def chats_db_path(self) -> Path:
+        """Saved chats when CHAT_STORE=sqlite (see src/sqlite_store.py)."""
+        return self.storage_dir / "chats.db"
 
 
 settings = Settings()
