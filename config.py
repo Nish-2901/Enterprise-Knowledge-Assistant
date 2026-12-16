@@ -52,7 +52,7 @@ class Settings:
     max_candidates: int = int(_env("MAX_CANDIDATES", "15"))  # sent to reranker
     rerank_top_n: int = int(_env("RERANK_TOP_N", "4"))       # sent to the LLM
     # Cross-encoder relevance (0-1). Below this, a chunk is treated as irrelevant.
-    rerank_min_score: float = float(_env("RERANK_MIN_SCORE", "0.02"))
+    rerank_min_score: float = float(_env("RERANK_MIN_SCORE", "0.01"))
 
     # --- Memory ------------------------------------------------------------
     memory_turns: int = int(_env("MEMORY_TURNS", "6"))  # user+assistant pairs kept

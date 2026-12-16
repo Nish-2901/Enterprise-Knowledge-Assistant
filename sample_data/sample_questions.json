@@ -11,19 +11,34 @@
       ]
     },
     {
+      "name": "Memory: questions about the conversation itself",
+      "demonstrates": "Router answers 'what did I ask before?' from chat history instead of searching the documents",
+      "turns": [
+        "How many days of sick leave do I get?",
+        "What is the hotel limit in tier-1 cities?",
+        "What did I ask you before?"
+      ]
+    },
+    {
       "name": "Keyword search: exact policy code",
       "demonstrates": "BM25 matching an identifier the embedding model may blur",
-      "turns": ["What does policy FIN-POL-007 say about hotel limits?"]
+      "turns": [
+        "What does policy FIN-POL-007 say about hotel limits?"
+      ]
     },
     {
       "name": "Semantic search: different wording",
       "demonstrates": "Vector search finding 'paternity leave' from 'new dads'",
-      "turns": ["How much time off do new dads get when their baby is born?"]
+      "turns": [
+        "How much time off do new dads get when their baby is born?"
+      ]
     },
     {
       "name": "Multi-source answer",
       "demonstrates": "Citations from more than one document",
-      "turns": ["My VPN isn't working. What should I do, and what are the VPN rules?"]
+      "turns": [
+        "My VPN isn't working. What should I do, and what are the VPN rules?"
+      ]
     },
     {
       "name": "Topic switch inside a conversation",
@@ -44,7 +59,9 @@
     {
       "name": "Partially answerable",
       "demonstrates": "Answers the covered part and flags the missing part",
-      "turns": ["What is the per diem for international travel and is there a relocation bonus?"]
+      "turns": [
+        "What is the per diem for international travel and is there a relocation bonus?"
+      ]
     }
   ]
 }

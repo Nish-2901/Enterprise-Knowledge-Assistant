@@ -9,7 +9,7 @@ Runs, in order:
 Usage:  python scripts/generate_sample_outputs.py [--skip-ingest] [--delay SECONDS]
 
 On Gemini's free tier, use --delay 5 to stay under the per-minute request
-limit (each question makes up to two LLM calls).
+limit (each question makes up to three LLM calls: route, rewrite, answer).
 """
 from __future__ import annotations
 
@@ -60,10 +60,11 @@ def run_conversations(assistant: KnowledgeAssistant, delay: float = 0.0) -> list
             print(f"  Q: {question}")
             if delay:
                 time.sleep(delay)
-            r = assistant.ask(question, history=memory.window())
+            r = assistant.ask(question, history=memory.window(), full_history=memory.recent(20))
             memory.add_turn(question, r.answer)
             turns.append({
                 "question": question,
+                "route": r.route,
                 "standalone_question": r.standalone_question,
                 "answer": r.answer,
                 "found": r.found,
@@ -91,7 +92,9 @@ def write_transcript(results: list[dict]) -> None:
         lines += [f"## {conv['name']}", "", f"*Demonstrates: {conv['demonstrates']}*", ""]
         for t in conv["turns"]:
             lines += [f"**User:** {t['question']}", ""]
-            if t["standalone_question"] != t["question"]:
+            if t["route"] == "chat":
+                lines += ["*Routed to conversation history (no document search).*", ""]
+            elif t["standalone_question"] != t["question"]:
                 lines += [f"*Rewritten for search:* {t['standalone_question']}", ""]
             lines += [f"**Assistant:** {t['answer']}", ""]
             if t["sources"]:

@@ -11,6 +11,7 @@ visit brings it all back.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import asdict
 
 import streamlit as st
@@ -156,15 +157,17 @@ def rebuild_index() -> None:
 # ----------------------------------------------------------------------
 # Rendering helpers
 # ----------------------------------------------------------------------
-def render_sources(sources: list[SourceRef]) -> None:
+def render_sources(sources: list[SourceRef], expanded: bool = False) -> None:
     if not sources:
         return
-    with st.expander(f"Sources ({len(sources)})", expanded=False):
+    with st.expander(f"Sources ({len(sources)})", expanded=expanded):
         for ref in sources:
             st.markdown(f"**📄 {ref.label()}**")
             if ref.sections:
                 st.caption("Section: " + "; ".join(ref.sections))
-            st.markdown(f"> {ref.snippet}")
+            # Drop Markdown heading markers so a snippet from a .md file isn't a giant title.
+            snippet = re.sub(r"(?m)^\s*#+\s*", "", ref.snippet)
+            st.markdown(f"> {snippet}")
 
 
 def render_debug(response: RAGResponse) -> None:
@@ -200,12 +203,13 @@ def render_debug(response: RAGResponse) -> None:
 AVATARS = {"user": ":material/person:", "assistant": ":material/forum:"}
 
 
-def render_message(msg: dict, show_debug: bool) -> None:
+def render_message(msg: dict, show_debug: bool, latest: bool = False) -> None:
     with st.chat_message(msg["role"], avatar=AVATARS[msg["role"]]):
         st.markdown(msg["content"])
         if msg.get("route") == "chat":
             st.caption(":material/history: Answered from our conversation")
-        render_sources([SourceRef(**s) for s in msg.get("sources", [])])
+        # The latest answer shows its sources open; older ones stay collapsed.
+        render_sources([SourceRef(**s) for s in msg.get("sources", [])], expanded=latest)
         # Retrieval details exist only for answers given in this browser session.
         response: RAGResponse | None = msg.get("response")
         if response is not None and show_debug:
@@ -342,7 +346,7 @@ def answer(assistant, question: str, top_n: int, min_score: float, show_debug: b
         st.markdown(response.answer)
         if response.route == "chat":
             st.caption(":material/history: Answered from our conversation")
-        render_sources(response.sources)
+        render_sources(response.sources, expanded=True)
         if show_debug:
             render_debug(response)
 
@@ -395,8 +399,11 @@ def main() -> None:
         st.stop()
 
     if st.session_state.messages:
-        for msg in st.session_state.messages:
-            render_message(msg, show_debug)
+        msgs = st.session_state.messages
+        # Open the sources of the most recent answer that has any.
+        latest = max((i for i, m in enumerate(msgs) if m.get("sources")), default=-1)
+        for i, msg in enumerate(msgs):
+            render_message(msg, show_debug, latest=(i == latest))
     elif not st.session_state.pending_question:
         hero(st.session_state.user, st.session_state.get("returning", False))
         starter_cards()

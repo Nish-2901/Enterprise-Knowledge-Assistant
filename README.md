@@ -8,7 +8,53 @@ Beyond a basic "chat with PDF", it adds **hybrid search** (FAISS + BM25), **cros
 
 ---
 
-## 1. Capstone constraints checklist
+## 1. Problem statement
+
+Employees spend a lot of time hunting through HR handbooks, leave rules, travel limits and IT policies spread across PDFs, Word files and wikis, or asking HR the same questions again and again. A plain chatbot doesn't help: a general LLM doesn't know the company's own rules and will confidently invent them.
+
+The goal (Project 2 of the GenAI Development Program final evaluation) is an **Employee Knowledge Assistant** for a fictional company that:
+
+- answers questions **only** from the company's private documents, stored locally;
+- goes beyond basic "chat with PDF" with **hybrid search, reranking and conversation memory**;
+- **cites its sources** and clearly says when the information **isn't in the documents**;
+- is usable through a **Streamlit** chat interface.
+
+## 2. Solution overview
+
+Documents in `data/documents/` are loaded, split into section-aware chunks, embedded locally and stored in FAISS, with a BM25 keyword index alongside. For each question the app:
+
+1. **Routes** it: a question about the documents, or about the conversation itself ("what did I ask before?").
+2. **Rewrites** follow-ups into standalone questions using the chat history ("what about carry-forward?" → "What is the carry-forward rule for annual leave?").
+3. **Searches** with vector and BM25 search, merged by Reciprocal Rank Fusion.
+4. **Reranks** the candidates with a cross-encoder and drops irrelevant ones.
+5. **Answers** with the LLM using only the remaining passages, with inline `[n]` citations, or a fixed "not found" sentence.
+
+The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversations, a sources panel and retrieval details.
+
+**Results on the sample data** (`sample_outputs/`): all 14 sample questions answered correctly, including 2 correctly refused as not in the documents; hybrid search + reranking reaches **Hit@4 = 1.00 and MRR = 1.00** on an 18-question labelled set, against MRR 0.84 for BM25 alone.
+
+## 3. Technology stack
+
+| Layer | Technology |
+|---|---|
+| Language | Python 3.10+ (developed on 3.14) |
+| RAG framework | LangChain (`langchain-core`, `langchain-community`, `langchain-text-splitters`, `langchain-huggingface`) |
+| Document loaders | `PyPDFLoader` (pypdf), `Docx2txtLoader` (docx2txt), text/Markdown loaders |
+| Embeddings | `sentence-transformers/all-MiniLM-L6-v2`, run locally on CPU |
+| Vector store | FAISS (`faiss-cpu`), saved to `storage/faiss_index/` |
+| Keyword search | BM25 (`rank-bm25` via LangChain `BM25Retriever`) |
+| Fusion | Weighted Reciprocal Rank Fusion (own implementation, `src/fusion.py`) |
+| Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2`, run locally |
+| LLM | Google Gemini (`gemini-2.5-flash`, free tier) or OpenAI (`gpt-4o-mini`), chosen by API key |
+| Memory | LangChain `InMemoryChatMessageHistory` (sliding window) + JSON file for saved chats |
+| UI | Streamlit |
+| Config | `python-dotenv` + `.env` file, validated in `config.py` |
+| Testing | pytest (40 tests) |
+| Sample-data tooling | reportlab, python-docx (to generate the sample documents) |
+
+---
+
+## 4. Capstone constraints checklist
 
 | Constraint | How it is met |
 |---|---|
@@ -17,11 +63,11 @@ Beyond a basic "chat with PDF", it adds **hybrid search** (FAISS + BM25), **cros
 | Uses GenAI frameworks from the program | LangChain loaders, text splitters, `HuggingFaceEmbeddings`, `FAISS`, `BM25Retriever`, `ChatPromptTemplate`, LCEL chains, `InMemoryChatMessageHistory` |
 | No paid services required | Works fully on Gemini's free tier; OpenAI is supported for learners who have access |
 | OpenAI/Gemini allowed, no complex infrastructure | One API key in `.env`; no servers, databases or Docker: `pip install`, then run |
-| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 13 unit tests |
+| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 40 unit tests |
 | README with architecture, setup, approach, run steps | This file |
 | Source code + sample input + sample output | `src/`, `data/documents/` (8 documents, 4 formats), `sample_data/sample_questions.json`, `sample_outputs/` |
 
-## 2. Functional requirements checklist
+## 5. Functional requirements checklist
 
 | Requirement | Implementation | Where |
 |---|---|---|
@@ -36,7 +82,7 @@ Beyond a basic "chat with PDF", it adds **hybrid search** (FAISS + BM25), **cros
 
 ---
 
-## 3. Architecture
+## 6. Architecture
 
 ```mermaid
 flowchart TD
@@ -77,13 +123,13 @@ Take the follow-up **"What about carry-forward?"** asked after a question about 
 1. **Condense.** The LLM rewrites it, using the last 6 exchanges, into *"What is the carry-forward rule for annual leave?"*
 2. **Hybrid retrieval.** FAISS returns the 10 most semantically similar chunks; BM25 returns the 10 best keyword matches ("carry", "forward", "annual", "leave").
 3. **Fusion.** RRF merges both lists by rank. Chunks found by both methods rise to the top. The best 15 go on.
-4. **Rerank.** A cross-encoder reads question and chunk together and scores relevance from 0 to 1. The top 4 above the threshold (0.02) become context.
+4. **Rerank.** A cross-encoder reads question and chunk together and scores relevance from 0 to 1. The top 4 above the threshold (0.01) become context.
 5. **Generate.** The LLM gets the numbered passages and must cite them inline (e.g. "up to 10 days [1]") or reply with a fixed "not found" sentence.
 6. **Cite.** `[n]` markers are parsed. Out-of-range numbers are removed, and only the documents actually cited appear under *Sources*, with page and section.
 
 ---
 
-## 4. Approach and design decisions
+## 7. Approach and design decisions
 
 **Section-aware chunking with contextual headers.** A chunk saying "up to 10 days may be carried forward" is meaningless without knowing it's about annual leave. Each chunk records the section heading it belongs to (carried across PDF page breaks) and is prefixed with `[Leave Policy | 4. Carry-Forward of Annual Leave]`. That helps both embeddings and BM25 match the right topic. Chunk size is 800 characters with 150 overlap: big enough to hold a full policy rule, small enough that 4 chunks fit comfortably in a small local model's context.
 
@@ -102,9 +148,13 @@ Take the follow-up **"What about carry-forward?"** asked after a question about 
 
 **Why a hosted LLM, but local everything else.** Gemini and OpenAI models follow the citation and refusal rules far more reliably than small models that fit on a laptop, which matters for grounded answers. Everything else runs locally, so documents are never uploaded in bulk: per question, only the ~4 retrieved passages (a few KB) and the recent conversation are sent to the API. `LLM_PROVIDER=auto` picks Gemini when `GOOGLE_API_KEY` is set and OpenAI otherwise, so switching providers needs no code change. Temperature is 0 for consistent, factual answers.
 
-**Keeping API usage low.** A first question costs one LLM call. A follow-up costs two: one to rewrite the question, one to answer it. If no passage passes the relevance threshold, the answer step is skipped entirely. On Gemini's free tier, 429 rate-limit errors are retried automatically and otherwise shown as a clear message.
+**Routing questions about the conversation.** A question like "what did I ask before?" isn't in any document, so sending it through retrieval always produced "not found". A short router prompt first labels each message DOCS or CHAT. CHAT messages (questions about the chat, greetings, thanks) are answered from the conversation history only and are labelled *Answered from our conversation* in the UI; the prompt forbids adding policy facts that weren't already discussed. Anything ambiguous, and any factual question about the company, defaults to DOCS so it still goes through the grounded, cited pipeline.
 
-## 5. Production-readiness features
+**Choosing the relevance threshold (0.01).** Reranker scores alone don't separate answerable from unanswerable questions cleanly: the correct paternity-leave passage for "time off for new dads" scored 0.0197, while the irrelevant top passage for "Who is the CEO?" scored 0.12. So the threshold is set low (0.01) as a cheap first filter that skips the LLM only when nothing is even slightly related, and the grounding prompt (layer 2) makes the final call. With 0.02 the paternity question was wrongly refused; with 0.01 all 14 sample questions are handled correctly.
+
+**Keeping API usage low.** Each question costs one short routing call plus one answer call; follow-ups add one call to rewrite the question. If no passage passes the relevance threshold, the answer step is skipped entirely. On Gemini's free tier, 429 rate-limit errors are retried automatically and otherwise shown as a clear message.
+
+## 8. Production-readiness features
 
 | Concern | What's implemented |
 |---|---|
@@ -116,13 +166,13 @@ Take the follow-up **"What about carry-forward?"** asked after a question about 
 | Performance | Models and indexes load once (`st.cache_resource`); the reranker runs only on ~15 candidates; CPU-only |
 | Input safety | Question length limit; context passages are treated as untrusted data in the prompt |
 | Quality measurement | `scripts/evaluate_retrieval.py` reports Hit@4 / MRR per retrieval strategy |
-| Testing | 13 unit tests that run without downloading any model |
+| Testing | 40 unit tests that run without downloading any model |
 
 ---
 
-## 6. Setup
+## 9. Setup
 
-**Requirements:** Python 3.10–3.12, about 4 GB free RAM, internet access (for the LLM API, plus a one-time ~110 MB download of the embedding and reranker models), and one API key:
+**Requirements:** Python 3.10 or newer (tested on 3.14), about 4 GB free RAM, internet access (for the LLM API, plus a one-time ~110 MB download of the embedding and reranker models), and one API key:
 
 - **Gemini (free):** create a key at https://aistudio.google.com/apikey
 - **OpenAI:** create a key at https://platform.openai.com/api-keys
@@ -141,7 +191,7 @@ cp .env.example .env                 # Windows: copy .env.example .env
 
 **Choosing a provider and model:** with only one key in `.env`, nothing else is needed. If both keys are set, Gemini is used unless you set `LLM_PROVIDER=openai`. Defaults are `gemini-2.5-flash` and `gpt-4o-mini`; set `LLM_MODEL` to use another one. Model names change over time, so if you get a "model not recognised" error, check the current names in Google AI Studio or the OpenAI dashboard.
 
-## 7. How to run
+## 10. How to run
 
 ```bash
 python ingest.py                     # build the index (~110 MB of models download on first run)
@@ -172,20 +222,20 @@ python scripts/generate_sample_docs.py       # regenerate the sample documents
 
 ---
 
-## 8. Sample input and output
+## 11. Sample input and output
 
 **Sample input**
 - `data/documents/`: 8 company documents in 4 formats: Leave Policy, Employee Handbook, Benefits Guide (PDF); IT Security, Travel & Expense, Remote Work (DOCX); Code of Conduct (MD); Company FAQ (TXT).
-- `sample_data/sample_questions.json`: 11 questions in 7 conversations. Each one targets a capability: memory follow-ups, an exact policy code, a paraphrase, a multi-source answer, a topic switch, unanswerable questions, and a partially answerable question.
+- `sample_data/sample_questions.json`: 14 questions in 8 conversations. Each one targets a capability: memory follow-ups, a question about the conversation itself, an exact policy code, a paraphrase, a multi-source answer, a topic switch, unanswerable questions, and a partially answerable question.
 
 **Sample output** (`sample_outputs/`, produced by `python scripts/generate_sample_outputs.py`)
 - `ingestion_report.md`: files, chunks, timing
 - `qa_transcript.md`: every conversation with rewritten queries, answers and sources
 - `qa_results.json`: the same plus per-passage retrieval details and timings
 - `retrieval_evaluation.md`: Hit@4 and MRR for vector-only vs BM25-only vs hybrid vs hybrid + rerank
-- `screenshots/`: UI screenshots
+- `screenshots/`: the sign-in screen, the home screen, a conversation showing memory and a question about the chat itself, and an answer with its sources next to a "not found" reply
 
-## 9. Project structure
+## 12. Project structure
 
 ```
 enterprise-knowledge-assistant/
@@ -226,7 +276,7 @@ enterprise-knowledge-assistant/
 ├── .env.example  requirements.txt  Makefile
 ```
 
-## 10. Configuration reference
+## 13. Configuration and environment variables
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -238,10 +288,10 @@ enterprise-knowledge-assistant/
 | `VECTOR_WEIGHT` / `BM25_WEIGHT` | 0.5 / 0.5 | RRF weights |
 | `MAX_CANDIDATES` | 15 | Fused candidates sent to the reranker |
 | `RERANK_TOP_N` | 4 | Passages sent to the LLM |
-| `RERANK_MIN_SCORE` | 0.02 | Relevance threshold (0–1) for "not found" |
+| `RERANK_MIN_SCORE` | 0.01 | Relevance threshold (0–1) for "not found" |
 | `MEMORY_TURNS` | 6 | Exchanges kept in memory |
 
-## 11. Limitations and future work
+## 14. Limitations and future work
 
 - **Scanned PDFs** need OCR (e.g. Tesseract) before ingestion; they're currently reported and skipped.
 - **Sign-in is a name only, not authentication.** Anyone who types the same name sees that user's saved chat. That's fine for a local demo; a real deployment would put SSO in front (e.g. Streamlit's `st.login`).
@@ -252,7 +302,7 @@ enterprise-knowledge-assistant/
 - **Access control:** all users see all documents; a real deployment would filter chunks by the user's role using metadata.
 - **Answer-quality evaluation** (faithfulness, answer relevance) with a framework such as RAGAS would complement the retrieval metrics.
 
-## 12. Troubleshooting
+## 15. Troubleshooting
 
 | Symptom | Fix |
 |---|---|

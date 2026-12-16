@@ -70,6 +70,7 @@ ROUTE_SYSTEM = """You route messages for a company-policy assistant. Reply with 
 CHAT: the message is about the conversation itself (what the user asked or was told earlier, "summarise our chat", "repeat that", "what was my first question"), a greeting, thanks, small talk, a question about the user (e.g. their name), or a question about what the assistant can do.
 
 DOCS: anything that needs information from company documents (policies, benefits, leave, travel, expenses, IT, security, conduct, HR, policy codes), including follow-ups on a policy topic such as "what about carry-forward?".
+Also DOCS: any factual question about Lumora itself (its people, leadership, offices, teams, products or history), even if the answer may not exist.
 
 If unsure, reply DOCS."""
 
