@@ -8,3 +8,6 @@
 *.jpg  binary
 *.faiss binary
 *.pkl  binary
+
+# Shell scripts run inside Linux containers: always LF
+*.sh   text eol=lf

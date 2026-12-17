@@ -3,6 +3,7 @@ variable (or a .env file in the project root)."""
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,9 +16,32 @@ except ImportError:  # pragma: no cover
 
 BASE_DIR = Path(__file__).resolve().parent
 
+_INLINE_COMMENT = re.compile(r"\s+#.*$")
+
+
+def clean_env_value(value: str) -> str:
+    """Trim spaces and drop an unquoted trailing "# comment".
+
+    python-dotenv already does this when reading .env, but Docker's
+    ``--env-file`` passes lines through literally, so ``KEY= value  # note``
+    would otherwise arrive as " value  # note".
+    """
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]  # quoted: keep everything inside, including '#'
+    return _INLINE_COMMENT.sub("", value)
+
+
+# The LLM SDKs read their API keys straight from the environment, so clean
+# those in place too.
+for _key in ("GOOGLE_API_KEY", "OPENAI_API_KEY"):
+    if _key in os.environ:
+        os.environ[_key] = clean_env_value(os.environ[_key])
+
 
 def _env(name: str, default: str) -> str:
-    return os.getenv(name, default)
+    value = os.getenv(name)
+    return default if value is None else clean_env_value(value)
 
 
 @dataclass(frozen=True)

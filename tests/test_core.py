@@ -204,3 +204,17 @@ def test_default_models_and_friendly_errors():
     assert resolve_model("gemini", " my-model ") == "my-model"
     assert "rate limit" in friendly_llm_error(Exception("429 RESOURCE_EXHAUSTED"))
     assert "API key" in friendly_llm_error(Exception("401 invalid api key"))
+
+
+# ---- Environment values (Docker --env-file passes lines literally) -----
+@pytest.mark.parametrize("raw,expected", [
+    (" openai          # auto | gemini | openai", "openai"),
+    ("  sk-abc123  ", "sk-abc123"),
+    ("gpt-4o-mini #gpt-4.1-nano", "gpt-4o-mini"),
+    ('"value # kept inside quotes"', "value # kept inside quotes"),
+    ("pass#word", "pass#word"),   # '#' without a space before it is part of the value
+    ("", ""),
+])
+def test_clean_env_value(raw, expected):
+    from config import clean_env_value
+    assert clean_env_value(raw) == expected

@@ -1,0 +1,16 @@
+# Keep secrets, local environments and runtime data out of the image.
+.env
+.env.*
+!.env.example
+.venv/
+.venv-*/
+venv/
+.git/
+.gitignore
+.claude/
+__pycache__/
+*.pyc
+.pytest_cache/
+storage/
+logs/
+sample_outputs/screenshots/

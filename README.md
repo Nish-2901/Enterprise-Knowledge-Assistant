@@ -50,7 +50,8 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | Saved chats | SQLite (Python's built-in `sqlite3`, file `storage/chats.db`); a JSON-file store is kept as an alternative |
 | UI | Streamlit |
 | Config | `python-dotenv` + `.env` file, validated in `config.py` |
-| Testing | pytest (53 tests) |
+| Packaging (optional) | Docker + Docker Compose (CPU-only PyTorch, models baked into the image) |
+| Testing | pytest (59 tests) |
 | Sample-data tooling | reportlab, python-docx (to generate the sample documents) |
 
 ---
@@ -63,8 +64,8 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | Runs locally | Streamlit app, FAISS index on disk, local embedding and reranker models; only the LLM call goes to an API |
 | Uses GenAI frameworks from the program | LangChain loaders, text splitters, `HuggingFaceEmbeddings`, `FAISS`, `BM25Retriever`, `ChatPromptTemplate`, LCEL chains, `InMemoryChatMessageHistory` |
 | No paid services required | Works fully on Gemini's free tier; OpenAI is supported for learners who have access |
-| OpenAI/Gemini allowed, no complex infrastructure | One API key in `.env`; no servers, databases or Docker: `pip install`, then run |
-| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 53 unit tests |
+| OpenAI/Gemini allowed, no complex infrastructure | One API key in `.env`; no external servers or databases: `pip install`, then run. Docker is optional, for one-command setup |
+| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 59 unit tests |
 | README with architecture, setup, approach, run steps | This file |
 | Source code + sample input + sample output | `src/`, `data/documents/` (8 documents, 4 formats), `sample_data/sample_questions.json`, `sample_outputs/` |
 
@@ -171,7 +172,7 @@ An earlier version split by size alone and only *labelled* each chunk with the s
 | Performance | Models and indexes load once (`st.cache_resource`); the reranker runs only on ~15 candidates; CPU-only |
 | Input safety | Question length limit; context passages are treated as untrusted data in the prompt |
 | Quality measurement | `scripts/evaluate_retrieval.py` reports Hit@4 / MRR per retrieval strategy |
-| Testing | 53 unit tests that run without downloading any model, including concurrent writes to the chat database |
+| Testing | 59 unit tests that run without downloading any model, including concurrent writes to the chat database |
 
 ---
 
@@ -211,6 +212,21 @@ python scripts/evaluate_retrieval.py         # compare retrieval strategies
 python scripts/generate_sample_outputs.py    # regenerate sample_outputs/ (add --delay 5 on Gemini free tier)
 python scripts/generate_sample_docs.py       # regenerate the sample documents
 ```
+
+### Run with Docker (optional)
+
+Docker runs the whole app without installing Python or any packages. You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and an API key.
+
+```bash
+cp .env.example .env            # Windows: copy .env.example .env, then add your API key
+docker compose up --build       # first build takes a few minutes; then open http://localhost:8501
+```
+
+- **What's in the image:** Python 3.12, the app, the sample documents, CPU-only PyTorch and the two local models (downloaded at build time, so the container starts without contacting Hugging Face).
+- **What stays outside it:** your API key, read from `.env` when the container starts and never copied into the image (`.dockerignore` excludes it), and your data. The search index and `chats.db` live in the `assistant-storage` volume, so they survive `docker compose down` and rebuilds; logs go to `./logs`.
+- **First start:** the volume is empty, so the container builds the search index (about 15 seconds) before the app opens.
+- **Useful commands:** `docker compose logs -f` to watch logs, `docker compose down` to stop, `docker compose down -v` to also delete the saved chats and index.
+- The container runs as a non-root user and has a health check on Streamlit's `/_stcore/health` endpoint.
 
 **Using your own documents:** put PDF, DOCX, TXT or MD files in `data/documents/` and click **Rebuild index** in the sidebar (or rerun `python ingest.py`).
 
@@ -291,6 +307,8 @@ enterprise-knowledge-assistant/
 ├── sample_outputs/               Sample outputs
 ├── storage/                      Generated index (git-ignored)
 ├── .env.example  requirements.txt  Makefile
+├── Dockerfile  docker-compose.yml  .dockerignore
+├── docker/entrypoint.sh          Builds the index on first start, then runs Streamlit
 ```
 
 ## 13. Configuration and environment variables

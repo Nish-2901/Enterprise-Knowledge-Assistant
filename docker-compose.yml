@@ -1,0 +1,19 @@
+# Run the assistant in Docker:
+#   1. copy .env.example to .env and add your API key
+#   2. docker compose up --build
+#   3. open http://localhost:8501
+services:
+  assistant:
+    build: .
+    image: enterprise-knowledge-assistant:latest
+    container_name: knowledge-assistant
+    ports:
+      - "8501:8501"
+    env_file: .env              # API keys stay out of the image
+    volumes:
+      - assistant-storage:/app/storage   # vector index + chats.db survive restarts
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  assistant-storage:
