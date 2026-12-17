@@ -92,3 +92,28 @@ CHAT_PROMPT = ChatPromptTemplate.from_messages([
     MessagesPlaceholder("chat_history"),
     ("human", "{question}"),
 ])
+
+DECOMPOSE_SYSTEM = """You split a user's message to a company-policy assistant into separate, \
+standalone questions.
+
+Rules:
+- One item per distinct question, in the user's order. If the message is really one question, \
+return a single item.
+- Make each question understandable on its own. Use the conversation so far AND the earlier \
+parts of the same message to resolve references, e.g. "What about carry-forward?" after a \
+question on annual leave -> "What is the carry-forward rule for annual leave?", and \
+"those days" -> "unused annual leave days".
+- Do not answer, merge, drop or invent questions.
+- Set "about" to "conversation" for questions about the chat itself (what the user asked or was \
+told earlier, "summarise our chat"), greetings or thanks; otherwise "documents".
+
+Reply with only a JSON list, for example:
+[{{"question": "How many days of annual leave do employees get?", "about": "documents"}}, \
+{{"question": "What did I ask before?", "about": "conversation"}}]"""
+
+DECOMPOSE_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", DECOMPOSE_SYSTEM),
+    MessagesPlaceholder("chat_history"),
+    ("human", "Message to split:\n{question}"),
+])
+

@@ -6,8 +6,9 @@
       {
         "question": "What is the leave policy for annual leave?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "What is the leave policy for annual leave?",
-        "answer": "Full-time employees are entitled to 24 days of paid annual leave per leave year. Key points of the annual leave policy include:\n\n- Annual leave of more than 3 consecutive working days must be requested in PeopleHub at least 7 calendar days in advance.\n- Requests for 3 days or fewer should be submitted at least 2 working days in advance.\n- Managers should respond to leave requests within 3 working days.\n- Managers may decline or reschedule leave during declared business-critical periods, such as quarter-end close for Finance, but must offer alternative dates [1].",
+        "answer": "Full-time employees are entitled to 24 days of paid annual leave per leave year. Key points of the annual leave policy include:\n\n- The leave year runs from 1 January to 31 December [2].\n- Annual leave must be requested in PeopleHub:\n  - More than 3 consecutive working days: at least 7 calendar days in advance.\n  - 3 days or fewer: at least 2 working days in advance [1].\n- Managers must respond to leave requests within 3 working days and may decline or reschedule leave during declared business-critical periods, offering alternative dates [1].\n- Annual leave accrues monthly at a rate of 2 days per completed month of service [2].\n- Leave cannot be taken in advance of accrual without written approval from the HR Business Partner [2].\n- Annual leave cannot be encashed while employed, but up to 15 days of accrued but unused annual leave is paid out upon resignation or termination [3].",
         "found": true,
         "sources": [
           "Leave_Policy.pdf (p. 1)"
@@ -51,18 +52,19 @@
           }
         ],
         "timings_s": {
-          "route": 0.787,
+          "route": 1.061,
           "condense": 0.0,
-          "retrieve": 0.011,
-          "rerank": 0.105,
-          "generate": 1.992
+          "retrieve": 0.033,
+          "rerank": 0.278,
+          "generate": 4.973
         }
       },
       {
         "question": "What about carry-forward?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "What is the carry-forward rule for annual leave?",
-        "answer": "Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year. Key points of the carry-forward rule include:\n\n- Carried-forward leave must be used by 31 March of the following year; any unused days lapse automatically after that date.\n- Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons.\n- Carry-forward is applied automatically in PeopleHub on 1 January [1].",
+        "answer": "Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year. Key points of the carry-forward rule include:\n\n- Carried-forward leave must be used by 31 March of the following year; any unused days beyond this date lapse automatically [1].\n- Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons [1].\n- Carry-forward is applied automatically in PeopleHub on 1 January [1].",
         "found": true,
         "sources": [
           "Leave_Policy.pdf (p. 1)"
@@ -106,16 +108,17 @@
           }
         ],
         "timings_s": {
-          "route": 1.238,
-          "condense": 0.911,
-          "retrieve": 0.017,
-          "rerank": 0.128,
-          "generate": 2.005
+          "route": 2.997,
+          "condense": 1.193,
+          "retrieve": 0.022,
+          "rerank": 0.276,
+          "generate": 2.097
         }
       },
       {
         "question": "And what happens to those days if I resign?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "What happens to unused annual leave days if I resign?",
         "answer": "Upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out at the employee's basic salary rate. It's important to note that carried-forward days count towards this 15-day encashment limit [1].",
         "found": true,
@@ -161,11 +164,12 @@
           }
         ],
         "timings_s": {
-          "route": 0.818,
-          "condense": 0.772,
-          "retrieve": 0.01,
-          "rerank": 0.144,
-          "generate": 1.33
+          "decompose": 1.039,
+          "route": 1.009,
+          "condense": 0.921,
+          "retrieve": 0.02,
+          "rerank": 0.229,
+          "generate": 1.697
         }
       }
     ]
@@ -177,6 +181,7 @@
       {
         "question": "How many days of sick leave do I get?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "How many days of sick leave do I get?",
         "answer": "Employees receive 12 days of paid sick leave per leave year [1].",
         "found": true,
@@ -222,16 +227,17 @@
           }
         ],
         "timings_s": {
-          "route": 0.714,
+          "route": 0.715,
           "condense": 0.0,
-          "retrieve": 0.01,
-          "rerank": 0.133,
-          "generate": 1.187
+          "retrieve": 0.024,
+          "rerank": 0.317,
+          "generate": 0.991
         }
       },
       {
         "question": "What is the hotel limit in tier-1 cities?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "What is the hotel limit in tier-1 cities?",
         "answer": "The hotel limit per night in tier-1 cities (Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune) is INR 8,000 [1].",
         "found": true,
@@ -250,24 +256,163 @@
           }
         ],
         "timings_s": {
-          "route": 0.619,
-          "condense": 0.837,
-          "retrieve": 0.01,
-          "rerank": 0.18,
-          "generate": 1.125
+          "route": 1.111,
+          "condense": 0.933,
+          "retrieve": 0.027,
+          "rerank": 0.352,
+          "generate": 1.157
         }
       },
       {
         "question": "What did I ask you before?",
         "route": "chat",
+        "sub_questions": [],
         "standalone_question": "What did I ask you before?",
-        "answer": "You asked about the number of days of sick leave you get and the hotel limit in tier-1 cities. I provided the information that employees receive 12 days of paid sick leave per leave year and that the hotel limit per night in tier-1 cities is INR 8,000. If you have more questions, feel free to ask!",
+        "answer": "You asked about the number of days of sick leave you get and the hotel limit in tier-1 cities.",
         "found": true,
         "sources": [],
         "passages": [],
         "timings_s": {
-          "route": 0.73,
-          "generate": 1.254
+          "route": 0.616,
+          "generate": 0.93
+        }
+      }
+    ]
+  },
+  {
+    "name": "Several questions in one message",
+    "demonstrates": "Question decomposition: each part is searched separately and answered in order, including a part the documents don't cover",
+    "turns": [
+      {
+        "question": "What is the leave policy for annual leave? What about carry-forward? And what happens to those days if I resign?",
+        "route": "docs",
+        "sub_questions": [
+          "What is the leave policy for annual leave?",
+          "What is the carry-forward rule for annual leave?",
+          "What happens to unused annual leave days if I resign?"
+        ],
+        "standalone_question": "What is the leave policy for annual leave? | What is the carry-forward rule for annual leave? | What happens to unused annual leave days if I resign?",
+        "answer": "1. Full-time employees are entitled to 24 days of paid annual leave per leave year. Annual leave of more than 3 consecutive working days must be requested in PeopleHub at least 7 calendar days in advance. Requests of 3 days or fewer should be submitted at least 2 working days in advance. Managers should respond to leave requests within 3 working days and may decline or reschedule leave during declared business-critical periods, offering alternative dates [1].\n\n2. Employees may carry forward a maximum of 10 days of unused annual leave into the next leave year. Carried-forward leave must be used by 31 March of the following year; any carried-forward days not used by that date lapse automatically. Unused annual leave above the 10-day limit lapses on 31 December unless an exception is approved by the Head of People Operations due to business reasons [2].\n\n3. Upon resignation or termination, up to 15 days of accrued but unused annual leave is paid out at the employee's basic salary rate. Carried-forward days count towards the 15-day encashment limit [3].",
+        "found": true,
+        "sources": [
+          "Leave_Policy.pdf (p. 1)"
+        ],
+        "passages": [
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 1,
+            "section": "3. Annual Leave",
+            "found_by": "both",
+            "vector_rank": 3,
+            "bm25_rank": 4,
+            "rerank_score": 1.0
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 1,
+            "section": "4. Carry-Forward of Annual Leave",
+            "found_by": "both",
+            "vector_rank": 1,
+            "bm25_rank": 1,
+            "rerank_score": 1.0
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 1,
+            "section": "5. Leave Encashment",
+            "found_by": "both",
+            "vector_rank": 1,
+            "bm25_rank": 2,
+            "rerank_score": 0.998
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 1,
+            "section": "2. Leave Year and Accrual",
+            "found_by": "both",
+            "vector_rank": 1,
+            "bm25_rank": 6,
+            "rerank_score": 0.999
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 1,
+            "section": "6. Sick Leave",
+            "found_by": "both",
+            "vector_rank": 6,
+            "bm25_rank": 2,
+            "rerank_score": 0.908
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 2,
+            "section": "7. Casual Leave",
+            "found_by": "both",
+            "vector_rank": 2,
+            "bm25_rank": 3,
+            "rerank_score": 0.697
+          }
+        ],
+        "timings_s": {
+          "decompose": 1.733,
+          "retrieve 1": 0.015,
+          "rerank 1": 0.239,
+          "retrieve 2": 0.019,
+          "rerank 2": 0.315,
+          "retrieve 3": 0.019,
+          "rerank 3": 0.328,
+          "generate": 3.889
+        }
+      },
+      {
+        "question": "How much paternity leave do new fathers get? Do employees get a Diwali bonus?",
+        "route": "docs",
+        "sub_questions": [
+          "How much paternity leave do new fathers get?",
+          "Do employees get a Diwali bonus?"
+        ],
+        "standalone_question": "How much paternity leave do new fathers get? | Do employees get a Diwali bonus?",
+        "answer": "1. New fathers receive 10 working days of paid paternity leave, which must be taken within 6 months of the child's birth or adoption. Paternity leave may be taken in up to two blocks [1].\n\n2. I couldn't find this information in the available company documents. Please contact HR (hr@lumora.example) or the IT Service Desk for help.",
+        "found": true,
+        "sources": [
+          "Leave_Policy.pdf (p. 2)"
+        ],
+        "passages": [
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 2,
+            "section": "8. Parental Leave",
+            "found_by": "both",
+            "vector_rank": 1,
+            "bm25_rank": 2,
+            "rerank_score": 0.937
+          },
+          {
+            "source": "Employee_Handbook.pdf",
+            "page": 2,
+            "section": "9. Employee Referral Programme",
+            "found_by": "both",
+            "vector_rank": 2,
+            "bm25_rank": 2,
+            "rerank_score": 0.048
+          },
+          {
+            "source": "Leave_Policy.pdf",
+            "page": 2,
+            "section": "9. Bereavement Leave",
+            "found_by": "vector",
+            "vector_rank": 3,
+            "bm25_rank": null,
+            "rerank_score": 0.021
+          }
+        ],
+        "timings_s": {
+          "decompose": 1.239,
+          "retrieve 1": 0.015,
+          "rerank 1": 0.341,
+          "retrieve 2": 0.046,
+          "rerank 2": 0.256,
+          "generate": 1.993
         }
       }
     ]
@@ -279,6 +424,7 @@
       {
         "question": "What does policy FIN-POL-007 say about hotel limits?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "What does policy FIN-POL-007 say about hotel limits?",
         "answer": "Policy FIN-POL-007 states the following hotel limits per night:\n\n- Tier-1 cities (Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune): INR 8,000\n- Other domestic cities: INR 5,000\n- International travel: USD 200, or GBP 180 in London\n\nStays above these limits require manager approval with justification [2].",
         "found": true,
@@ -306,11 +452,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.309,
+          "route": 0.627,
           "condense": 0.0,
-          "retrieve": 0.012,
-          "rerank": 0.103,
-          "generate": 1.695
+          "retrieve": 0.023,
+          "rerank": 0.255,
+          "generate": 2.259
         }
       }
     ]
@@ -322,6 +468,7 @@
       {
         "question": "How much time off do new dads get when their baby is born?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "How much time off do new dads get when their baby is born?",
         "answer": "New dads receive 10 working days of paid paternity leave, which must be taken within 6 months of the child's birth or adoption [1].",
         "found": true,
@@ -340,11 +487,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.028,
+          "route": 0.726,
           "condense": 0.0,
-          "retrieve": 0.015,
-          "rerank": 0.216,
-          "generate": 1.157
+          "retrieve": 0.023,
+          "rerank": 0.332,
+          "generate": 1.17
         }
       }
     ]
@@ -356,8 +503,12 @@
       {
         "question": "My VPN isn't working. What should I do, and what are the VPN rules?",
         "route": "docs",
-        "standalone_question": "My VPN isn't working. What should I do, and what are the VPN rules?",
-        "answer": "To resolve your VPN issue, you should:\n\n- Use the self-service reset at password.lumora.example.\n- If the VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1].\n\nRegarding VPN rules:\n\n- Access to internal systems from outside the office requires the GlobalProtect VPN [3].\n- Public Wi-Fi may only be used with the VPN connected [3].\n- Employees must follow the IT and Information Security Policy, which includes the use of the VPN [2].",
+        "sub_questions": [
+          "What should I do if my VPN isn't working?",
+          "What are the VPN rules?"
+        ],
+        "standalone_question": "What should I do if my VPN isn't working? | What are the VPN rules?",
+        "answer": "1. If your VPN isn't working, you should:\n   - Use the self-service reset at password.lumora.example.\n   - If the GlobalProtect VPN still fails, contact the IT Service Desk at extension 4357 or itsupport@lumora.example. The Service Desk is available 8:00 to 22:00 on weekdays [1][2].\n\n2. The VPN rules include:\n   - Access to internal systems from outside the office requires the GlobalProtect VPN [2].\n   - Public Wi-Fi may only be used with the VPN connected [2].\n   - Employees working remotely must follow the IT and Information Security Policy, including the use of the VPN [3].",
         "found": true,
         "sources": [
           "Company_FAQ.txt",
@@ -370,18 +521,9 @@
             "page": null,
             "section": "3. How do I reset my password or fix VPN access",
             "found_by": "both",
-            "vector_rank": 2,
-            "bm25_rank": 2,
-            "rerank_score": 0.502
-          },
-          {
-            "source": "Remote_Work_Policy.docx",
-            "page": null,
-            "section": "5. Expectations",
-            "found_by": "both",
-            "vector_rank": 3,
-            "bm25_rank": 3,
-            "rerank_score": 0.206
+            "vector_rank": 1,
+            "bm25_rank": 5,
+            "rerank_score": 0.903
           },
           {
             "source": "IT_Security_Policy.docx",
@@ -390,15 +532,34 @@
             "found_by": "both",
             "vector_rank": 1,
             "bm25_rank": 1,
-            "rerank_score": 0.198
+            "rerank_score": 0.722
+          },
+          {
+            "source": "Remote_Work_Policy.docx",
+            "page": null,
+            "section": "5. Expectations",
+            "found_by": "both",
+            "vector_rank": 3,
+            "bm25_rank": 4,
+            "rerank_score": 0.047
+          },
+          {
+            "source": "IT_Security_Policy.docx",
+            "page": null,
+            "section": "2. Passwords and Authentication",
+            "found_by": "keyword",
+            "vector_rank": null,
+            "bm25_rank": 5,
+            "rerank_score": 0.022
           }
         ],
         "timings_s": {
-          "route": 1.106,
-          "condense": 0.0,
-          "retrieve": 0.014,
-          "rerank": 0.262,
-          "generate": 2.043
+          "decompose": 1.205,
+          "retrieve 1": 0.018,
+          "rerank 1": 0.287,
+          "retrieve 2": 0.013,
+          "rerank 2": 0.169,
+          "generate": 2.609
         }
       }
     ]
@@ -410,6 +571,7 @@
       {
         "question": "How many days a week can I work from home?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "How many days a week can I work from home?",
         "answer": "Employees may work from home up to 2 days per week [1].",
         "found": true,
@@ -455,16 +617,17 @@
           }
         ],
         "timings_s": {
-          "route": 1.334,
+          "route": 0.715,
           "condense": 0.0,
-          "retrieve": 0.016,
-          "rerank": 0.107,
-          "generate": 0.897
+          "retrieve": 0.019,
+          "rerank": 0.205,
+          "generate": 1.518
         }
       },
       {
         "question": "Can I accept a gift from a vendor?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "Can I accept a gift from a vendor?",
         "answer": "Yes, you can accept a gift from a vendor as long as its value does not exceed INR 3,000 per occasion. Gifts above this value must be declined or reported to Compliance within 7 days [1].",
         "found": true,
@@ -483,11 +646,11 @@
           }
         ],
         "timings_s": {
-          "route": 0.719,
-          "condense": 0.819,
-          "retrieve": 0.012,
-          "rerank": 0.074,
-          "generate": 1.147
+          "route": 4.138,
+          "condense": 1.085,
+          "retrieve": 0.027,
+          "rerank": 0.142,
+          "generate": 1.365
         }
       }
     ]
@@ -499,21 +662,23 @@
       {
         "question": "What is the vesting schedule for employee stock options?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "What is the vesting schedule for employee stock options?",
         "answer": "I couldn't find this information in the available company documents. Please contact HR (hr@lumora.example) or the IT Service Desk for help.",
         "found": false,
         "sources": [],
         "passages": [],
         "timings_s": {
-          "route": 1.307,
+          "route": 1.137,
           "condense": 0.0,
-          "retrieve": 0.015,
-          "rerank": 0.156
+          "retrieve": 0.021,
+          "rerank": 0.284
         }
       },
       {
         "question": "Who is the CEO of Lumora?",
         "route": "docs",
+        "sub_questions": [],
         "standalone_question": "Who is the CEO of Lumora?",
         "answer": "I couldn't find this information in the available company documents. Please contact HR (hr@lumora.example) or the IT Service Desk for help.",
         "found": false,
@@ -557,11 +722,11 @@
           }
         ],
         "timings_s": {
-          "route": 1.165,
-          "condense": 0.833,
-          "retrieve": 0.014,
-          "rerank": 0.101,
-          "generate": 1.01
+          "route": 1.83,
+          "condense": 0.941,
+          "retrieve": 0.017,
+          "rerank": 0.19,
+          "generate": 1.414
         }
       }
     ]
@@ -573,8 +738,12 @@
       {
         "question": "What is the per diem for international travel and is there a relocation bonus?",
         "route": "docs",
-        "standalone_question": "What is the per diem for international travel and is there a relocation bonus?",
-        "answer": "The per diem for international travel is USD 75 per day [1]. The available documents do not mention a relocation bonus.",
+        "sub_questions": [
+          "What is the per diem for international travel?",
+          "Is there a relocation bonus?"
+        ],
+        "standalone_question": "What is the per diem for international travel? | Is there a relocation bonus?",
+        "answer": "1. The per diem for international travel is USD 75 per day [1].\n\n2. I couldn't find this information in the available company documents. Please contact HR (hr@lumora.example) or the IT Service Desk for help.",
         "found": true,
         "sources": [
           "Travel_and_Expense_Policy.docx"
@@ -587,15 +756,25 @@
             "found_by": "both",
             "vector_rank": 1,
             "bm25_rank": 1,
-            "rerank_score": 0.897
+            "rerank_score": 1.0
+          },
+          {
+            "source": "Travel_and_Expense_Policy.docx",
+            "page": null,
+            "section": "3. Hotel Accommodation",
+            "found_by": "both",
+            "vector_rank": 3,
+            "bm25_rank": 4,
+            "rerank_score": 0.108
           }
         ],
         "timings_s": {
-          "route": 0.905,
-          "condense": 0.0,
-          "retrieve": 0.015,
-          "rerank": 0.081,
-          "generate": 1.16
+          "decompose": 1.228,
+          "retrieve 1": 0.021,
+          "rerank 1": 0.184,
+          "retrieve 2": 0.019,
+          "rerank 2": 0.129,
+          "generate": 1.491
         }
       }
     ]

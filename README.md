@@ -23,15 +23,16 @@ The goal (Project 2 of the GenAI Development Program final evaluation) is an **E
 
 Documents in `data/documents/` are loaded, split into section-aware chunks, embedded locally and stored in FAISS, with a BM25 keyword index alongside. For each question the app:
 
-1. **Routes** it: a question about the documents, or about the conversation itself ("what did I ask before?").
-2. **Rewrites** follow-ups into standalone questions using the chat history ("what about carry-forward?" → "What is the carry-forward rule for annual leave?").
-3. **Searches** with vector and BM25 search, merged by Reciprocal Rank Fusion.
-4. **Reranks** the candidates with a cross-encoder and drops irrelevant ones.
-5. **Answers** with the LLM using only the remaining passages, with inline `[n]` citations, or a fixed "not found" sentence.
+1. **Splits** a message containing several questions into standalone sub-questions, so every part is searched and answered ("What's the leave policy? What about carry-forward? And if I resign?").
+2. **Routes** it: a question about the documents, or about the conversation itself ("what did I ask before?").
+3. **Rewrites** follow-ups into standalone questions using the chat history ("what about carry-forward?" → "What is the carry-forward rule for annual leave?").
+4. **Searches** with vector and BM25 search, merged by Reciprocal Rank Fusion.
+5. **Reranks** the candidates with a cross-encoder and drops irrelevant ones.
+6. **Answers** with the LLM using only the remaining passages, with inline `[n]` citations, or a fixed "not found" sentence.
 
 The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversations, a sources panel and retrieval details.
 
-**Results on the sample data** (`sample_outputs/`): all 14 sample questions answered correctly, including 2 correctly refused as not in the documents; hybrid search + reranking reaches **Hit@4 = 1.00 and MRR = 1.00** on an 18-question labelled set, against MRR 0.82 for BM25 alone and 0.89 for hybrid search without reranking.
+**Results on the sample data** (`sample_outputs/`): all 16 sample questions answered correctly, including 2 correctly refused as not in the documents; hybrid search + reranking reaches **Hit@4 = 1.00 and MRR = 1.00** on an 18-question labelled set, against MRR 0.82 for BM25 alone and 0.89 for hybrid search without reranking.
 
 ## 3. Technology stack
 
@@ -51,7 +52,7 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | UI | Streamlit |
 | Config | `python-dotenv` + `.env` file, validated in `config.py` |
 | Packaging (optional) | Docker + Docker Compose (CPU-only PyTorch, models baked into the image) |
-| Testing | pytest (59 tests) |
+| Testing | pytest (75 tests) |
 | Sample-data tooling | reportlab, python-docx (to generate the sample documents) |
 
 ---
@@ -65,7 +66,7 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | Uses GenAI frameworks from the program | LangChain loaders, text splitters, `HuggingFaceEmbeddings`, `FAISS`, `BM25Retriever`, `ChatPromptTemplate`, LCEL chains, `InMemoryChatMessageHistory` |
 | No paid services required | Works fully on Gemini's free tier; OpenAI is supported for learners who have access |
 | OpenAI/Gemini allowed, no complex infrastructure | One API key in `.env`; no external servers or databases: `pip install`, then run. Docker is optional, for one-command setup |
-| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 59 unit tests |
+| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 75 unit tests |
 | README with architecture, setup, approach, run steps | This file |
 | Source code + sample input + sample output | `src/`, `data/documents/` (8 documents, 4 formats), `sample_data/sample_questions.json`, `sample_outputs/` |
 
@@ -129,6 +130,8 @@ Take the follow-up **"What about carry-forward?"** asked after a question about 
 5. **Generate.** The LLM gets the numbered passages and must cite them inline (e.g. "up to 10 days [1]") or reply with a fixed "not found" sentence.
 6. **Cite.** `[n]` markers are parsed. Out-of-range numbers are removed, and only the documents actually cited appear under *Sources*, with page and section.
 
+**Several questions in one message.** If a message looks like it holds several questions (two or more `?`, or "…, and what…"), a short prompt splits it into standalone sub-questions. Each one goes through steps 2–4 below separately, the passages are merged so every part keeps its best evidence, and one answer covers all parts as a numbered list.
+
 ---
 
 ## 7. Approach and design decisions
@@ -158,7 +161,9 @@ An earlier version split by size alone and only *labelled* each chunk with the s
 
 **Saving chats in SQLite.** Chats first lived in one JSON file. That's easy to read, but every save rewrites the whole file, and its lock only works inside one process, so two app processes could overwrite each other's saves. They now live in SQLite (`src/sqlite_store.py`), which ships with Python and stores everything in one file, so the app still needs no server or installation. There are three tables: `users`, `conversations` (the conversation ID is the primary key) and `messages`, with foreign keys so deleting a conversation deletes its messages. SQLite locks the database file itself, so separate sessions and even separate processes can save at the same time; WAL mode lets them keep reading while one writes. Each save runs in one transaction, so a chat is never half-saved. Each call opens its own connection, because Streamlit serves sessions from different threads. Every query filters by user, so one user can't open or overwrite another's conversation by guessing its ID. Both stores implement the same `ChatStore` interface, so `app.py` doesn't depend on which one is used. On the first start with SQLite, chats from the old JSON file are imported once (IDs, titles and timestamps kept) and the JSON file is left as a backup.
 
-**Keeping API usage low.** Each question costs one short routing call plus one answer call; follow-ups add one call to rewrite the question. If no passage passes the relevance threshold, the answer step is skipped entirely. On Gemini's free tier, 429 rate-limit errors are retried automatically and otherwise shown as a clear message.
+**Answering several questions in one message.** Users often type "What's the leave policy? What about carry-forward? And what if I resign?" as one message. A single search for that text finds passages for whichever part dominates (here only "3. Annual Leave"), so the other parts went unanswered. Now a cheap text check (two or more `?`, or "…, and what/how…") flags messages that might hold several questions; only those get one extra LLM call that splits them into standalone sub-questions, resolving references like "those days" from the conversation and from earlier parts of the same message. Each sub-question gets its own hybrid search and reranking; the passages are interleaved (each part's best passage first, duplicates removed, at most 8) and one grounded answer covers every part as a numbered list, saying for each part whether the documents cover it. Sub-questions about the chat itself ("what did I ask before?") are answered from the history only and are *not* told the message's other questions: in testing, telling them led the model to answer a policy question from memory with an invented figure. The "not found" check now only fires when the refusal is the whole answer, so a reply that answers one part and refuses another is kept.
+
+**Keeping API usage low.** Each question costs one short routing call plus one answer call; follow-ups add one call to rewrite the question, and a multi-part message one call to split it (instead of routing and rewriting). If no passage passes the relevance threshold, the answer step is skipped entirely. On Gemini's free tier, 429 rate-limit errors are retried automatically and otherwise shown as a clear message.
 
 ## 8. Production-readiness features
 
@@ -172,7 +177,7 @@ An earlier version split by size alone and only *labelled* each chunk with the s
 | Performance | Models and indexes load once (`st.cache_resource`); the reranker runs only on ~15 candidates; CPU-only |
 | Input safety | Question length limit; context passages are treated as untrusted data in the prompt |
 | Quality measurement | `scripts/evaluate_retrieval.py` reports Hit@4 / MRR per retrieval strategy |
-| Testing | 59 unit tests that run without downloading any model, including concurrent writes to the chat database |
+| Testing | 75 unit tests that run without downloading any model, including concurrent writes to the chat database |
 
 ---
 
@@ -257,7 +262,7 @@ and share `http://<your-computer's-IP>:8501` (Windows may ask to allow Python th
 
 **Sample input**
 - `data/documents/`: 8 company documents in 4 formats: Leave Policy, Employee Handbook, Benefits Guide (PDF); IT Security, Travel & Expense, Remote Work (DOCX); Code of Conduct (MD); Company FAQ (TXT).
-- `sample_data/sample_questions.json`: 14 questions in 8 conversations. Each one targets a capability: memory follow-ups, a question about the conversation itself, an exact policy code, a paraphrase, a multi-source answer, a topic switch, unanswerable questions, and a partially answerable question.
+- `sample_data/sample_questions.json`: 16 questions in 9 conversations. Each one targets a capability: memory follow-ups, a question about the conversation itself, several questions in one message, an exact policy code, a paraphrase, a multi-source answer, a topic switch, unanswerable questions, and a partially answerable question.
 
 **Sample output** (`sample_outputs/`, produced by `python scripts/generate_sample_outputs.py`)
 - `ingestion_report.md`: files, chunks, timing
@@ -285,6 +290,7 @@ enterprise-knowledge-assistant/
 │   ├── reranker.py               Cross-encoder + fallback
 │   ├── memory.py                 Windowed conversation memory
 │   ├── routing.py                Documents-vs-conversation routing
+│   ├── decompose.py              Splitting multi-part messages, merging their passages
 │   ├── user_store.py             Chat data classes, ChatStore interface, JSON store
 │   ├── sqlite_store.py           SQLite chat store (default)
 │   ├── chat_store.py             Picks the store from CHAT_STORE; imports old JSON chats once
@@ -302,6 +308,7 @@ enterprise-knowledge-assistant/
 ├── tests/test_core.py            Unit tests (no models needed)
 ├── tests/test_user_store.py      Unit tests for both chat stores, migration, concurrency
 ├── tests/test_routing_memory.py  Unit tests for routing and memory rebuild
+├── tests/test_decompose.py       Unit tests for question decomposition
 ├── data/documents/               Sample input documents
 ├── sample_data/                  Sample input questions
 ├── sample_outputs/               Sample outputs

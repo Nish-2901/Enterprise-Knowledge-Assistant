@@ -77,3 +77,5 @@ class RAGResponse:
     candidates: list[RetrievedChunk] = field(default_factory=list)
     timings: dict[str, float] = field(default_factory=dict)
     route: str = "docs"  # "docs" = grounded in documents, "chat" = answered from the conversation
+    # Set when a multi-part message was split; each part was searched separately.
+    sub_questions: list[str] = field(default_factory=list)

@@ -20,6 +20,14 @@
       ]
     },
     {
+      "name": "Several questions in one message",
+      "demonstrates": "Question decomposition: each part is searched separately and answered in order, including a part the documents don't cover",
+      "turns": [
+        "What is the leave policy for annual leave? What about carry-forward? And what happens to those days if I resign?",
+        "How much paternity leave do new fathers get? Do employees get a Diwali bonus?"
+      ]
+    },
+    {
       "name": "Keyword search: exact policy code",
       "demonstrates": "BM25 matching an identifier the embedding model may blur",
       "turns": [

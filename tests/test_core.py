@@ -72,6 +72,9 @@ def test_format_context_numbers_passages():
 def test_not_found_detection():
     assert is_not_found(NOT_FOUND_MESSAGE)
     assert not is_not_found("Employees receive 24 days [1].")
+    assert is_not_found(f"1. {NOT_FOUND_MESSAGE}")
+    # multi-part reply: one part answered, the other refused -> still an answer
+    assert not is_not_found(f"1. New fathers receive 10 working days of paternity leave [1].\n2. {NOT_FOUND_MESSAGE}")
 
 
 # ---- Section detection -------------------------------------------------

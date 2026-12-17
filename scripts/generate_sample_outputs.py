@@ -65,6 +65,7 @@ def run_conversations(assistant: KnowledgeAssistant, delay: float = 0.0) -> list
             turns.append({
                 "question": question,
                 "route": r.route,
+                "sub_questions": r.sub_questions,
                 "standalone_question": r.standalone_question,
                 "answer": r.answer,
                 "found": r.found,
@@ -92,7 +93,10 @@ def write_transcript(results: list[dict]) -> None:
         lines += [f"## {conv['name']}", "", f"*Demonstrates: {conv['demonstrates']}*", ""]
         for t in conv["turns"]:
             lines += [f"**User:** {t['question']}", ""]
-            if t["route"] == "chat":
+            if len(t["sub_questions"]) > 1:
+                lines += ["*Split into separate questions, each searched separately:*",
+                          *[f"{i}. {q}" for i, q in enumerate(t["sub_questions"], start=1)], ""]
+            elif t["route"] == "chat":
                 lines += ["*Routed to conversation history (no document search).*", ""]
             elif t["standalone_question"] != t["question"]:
                 lines += [f"*Rewritten for search:* {t['standalone_question']}", ""]

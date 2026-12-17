@@ -181,7 +181,11 @@ def render_sources(sources: list[SourceRef], expanded: bool = False) -> None:
 
 def render_debug(response: RAGResponse) -> None:
     with st.expander("Retrieval details"):
-        st.markdown(f"**Search query used:** {response.standalone_question}")
+        if len(response.sub_questions) > 1:
+            st.markdown(f"**Split into {len(response.sub_questions)} questions** (each searched separately):")
+            st.markdown("\n".join(f"{i}. {q}" for i, q in enumerate(response.sub_questions, start=1)))
+        else:
+            st.markdown(f"**Search query used:** {response.standalone_question}")
         if response.timings:
             st.caption("  ".join(f"{k}: {v:.2f}s" for k, v in response.timings.items()))
 

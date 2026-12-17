@@ -77,4 +77,14 @@ def build_sources(chunks: Sequence[RetrievedChunk], cited: Sequence[int]) -> lis
 
 
 def is_not_found(answer: str) -> bool:
-    return NOT_FOUND_MESSAGE[:45].lower() in answer.lower()
+    """True when the refusal is essentially the whole answer.
+
+    In a multi-part reply the model may answer one part and use the refusal
+    sentence for another; that reply still has an answer, so keep it.
+    """
+    text = answer.lower()
+    if NOT_FOUND_MESSAGE[:45].lower() not in text:
+        return False
+    rest = text.replace(NOT_FOUND_MESSAGE.lower(), "")
+    rest = re.sub(r"[\W\d_]+", "", rest)  # drop list numbers, punctuation, spaces
+    return len(rest) < 20
