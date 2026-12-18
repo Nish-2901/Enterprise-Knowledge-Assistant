@@ -1,5 +1,7 @@
 # Enterprise Knowledge Assistant: Advanced RAG over Company Documents
 
+**Live demo:** https://lumora-assistant.streamlit.app (sign in with any name; the app may take a minute to wake up if nobody has used it recently)
+
 A production-oriented Retrieval-Augmented Generation (RAG) application. Employees of **Lumora Technologies** (a fictional company) ask questions in a chat interface, and the assistant answers only from the company's own documents, with citations. When the answer isn't in the documents, it says so.
 
 Beyond a basic "chat with PDF", it adds **hybrid search** (FAISS + BM25), **cross-encoder reranking**, **memory-aware query rewriting**, **section-aware chunking**, **citation verification**, **three-layer hallucination handling**, and a **retrieval evaluation** that measures whether each of these steps actually helps.
