@@ -18,6 +18,7 @@ from __future__ import annotations
 import logging
 import re
 import sqlite3
+import threading
 from dataclasses import asdict
 
 import streamlit as st
@@ -68,6 +69,30 @@ def load_assistant():
     from src.rag_pipeline import KnowledgeAssistant  # heavy imports, load once
 
     return KnowledgeAssistant(settings)
+
+
+@st.cache_resource
+def index_build_lock() -> threading.Lock:
+    return threading.Lock()
+
+
+def load_or_build_assistant():
+    """Load the assistant; on a fresh install (no index yet, e.g. on Streamlit
+    Cloud or in a new Docker volume) build the index first, once."""
+    try:
+        return load_assistant()
+    except IndexNotFoundError:
+        pass
+    with index_build_lock():
+        try:  # another session may have built it while this one waited
+            return load_assistant()
+        except IndexNotFoundError:
+            pass
+        with st.spinner("First start: building the search index from the documents (about a minute)…"):
+            report = run_ingestion(settings)
+        logger.info("First-start index build: %d files, %d chunks in %.1fs",
+                    len(report.files), report.n_chunks, report.seconds)
+    return load_assistant()
 
 
 @st.cache_resource
@@ -478,7 +503,7 @@ def main() -> None:
 
     assistant, load_error = None, None
     try:
-        assistant = load_assistant()
+        assistant = load_or_build_assistant()
     except IndexNotFoundError as exc:
         load_error = str(exc)
     except LLMConfigError as exc:

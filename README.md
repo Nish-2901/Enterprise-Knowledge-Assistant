@@ -271,6 +271,25 @@ APP_URL=http://localhost:8501
 
 **How it works** (`src/github_auth.py`): the app sends you to GitHub with a random one-time `state`; GitHub returns a one-time code; the server checks the state (blocking forged logins), swaps the code for a token using the client secret (never sent to the browser), reads your public profile once with the `read:user` scope (no repository access) and discards the token. The app then gives you its own random session token, kept in the URL so a refresh keeps you signed in and valid for 8 hours. In GitHub mode the `?user=<name>` shortcut is ignored, so the address bar can't be used to impersonate someone. Restarting the app signs everyone out.
 
+### Deploy to Streamlit Community Cloud (optional, free)
+
+Gives evaluators a link such as `https://lumora-assistant.streamlit.app`, with nothing to install.
+
+1. Go to https://share.streamlit.io and **Continue with GitHub**. Allow access to your repositories (including private ones if this repo is private).
+2. Click **Create app → Deploy a public app from GitHub** and fill in:
+   - **Repository:** `<your-github-user>/Enterprise-Knowledge-Assistant`, **Branch:** `main`
+   - **Main file path:** `streamlit_cloud/streamlit_app.py` (this makes Streamlit install `streamlit_cloud/requirements.txt`, which uses the small CPU-only PyTorch)
+   - **App URL:** choose a name, e.g. `lumora-assistant`
+3. Open **Advanced settings**: set **Python version** to **3.12**, and paste your key into **Secrets** (TOML format):
+   ```toml
+   OPENAI_API_KEY = "sk-..."
+   # or: GOOGLE_API_KEY = "..."
+   ```
+4. Click **Deploy**. Installing takes a few minutes. On the first visit the app builds its search index automatically (about a minute, shown on screen); after that it answers immediately.
+5. Share the link. If the repository is private, check the app's **Settings → Sharing** and make the app public or invite the evaluator's email.
+
+Tested in a clean Linux/Python 3.12 container set up like Streamlit Cloud: install with `uv` in about 35 seconds, no `.env` (key from secrets only), index built on first visit, full answers with citations, about 1.1 GB of memory. Chats are stored inside the app and are cleared when Streamlit restarts or wakes the app after it sleeps from inactivity. For GitHub sign-in on the cloud app, add `AUTH_MODE`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `APP_URL = "https://<your-app>.streamlit.app"` to Secrets and use that address as the OAuth App's callback URL. The API-key safeguards below apply to any public link.
+
 ### Deploy to Hugging Face Spaces (optional, needs Hugging Face PRO)
 
 Gives evaluators a link to open in the browser, with nothing to install. The Space builds the same Dockerfile. **Hugging Face only hosts Docker Spaces on paid PRO accounts**: on a free account step 3 stops with "402 Payment Required" and nothing is created. This is therefore an optional extra, not part of the free setup.
@@ -366,6 +385,7 @@ enterprise-knowledge-assistant/
 ├── .env.example  requirements.txt  Makefile
 ├── Dockerfile  docker-compose.yml  .dockerignore
 ├── docker/entrypoint.sh          Builds the index on first start, then runs Streamlit
+├── streamlit_cloud/              Streamlit Community Cloud entry point + CPU-only requirements
 ├── deploy/huggingface/           Space page + deploy_space.py (publish to Hugging Face Spaces)
 ```
 
