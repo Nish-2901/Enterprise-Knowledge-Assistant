@@ -271,9 +271,9 @@ APP_URL=http://localhost:8501
 
 **How it works** (`src/github_auth.py`): the app sends you to GitHub with a random one-time `state`; GitHub returns a one-time code; the server checks the state (blocking forged logins), swaps the code for a token using the client secret (never sent to the browser), reads your public profile once with the `read:user` scope (no repository access) and discards the token. The app then gives you its own random session token, kept in the URL so a refresh keeps you signed in and valid for 8 hours. In GitHub mode the `?user=<name>` shortcut is ignored, so the address bar can't be used to impersonate someone. Restarting the app signs everyone out.
 
-### Deploy to Hugging Face Spaces (optional, free)
+### Deploy to Hugging Face Spaces (optional, needs Hugging Face PRO)
 
-Gives evaluators a link to open in the browser, with nothing to install. The Space builds the same Dockerfile.
+Gives evaluators a link to open in the browser, with nothing to install. The Space builds the same Dockerfile. **Hugging Face only hosts Docker Spaces on paid PRO accounts**: on a free account step 3 stops with "402 Payment Required" and nothing is created. This is therefore an optional extra, not part of the free setup.
 
 1. Create a free account at https://huggingface.co, then a **write** token at https://huggingface.co/settings/tokens.
 2. Sign in once from the project folder: `.venv\Scripts\hf auth login` (paste the token when asked).

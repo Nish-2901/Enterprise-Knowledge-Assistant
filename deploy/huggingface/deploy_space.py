@@ -12,6 +12,10 @@ What it does:
    (PDF, DOCX, PNG) are handled automatically, which a plain `git push` to
    Hugging Face would reject.
 
+Cost: Hugging Face only hosts Docker Spaces for PRO accounts (paid). On a
+free account the create step fails with "402 Payment Required" and nothing
+is created or uploaded.
+
 It never uploads API keys. Add them yourself in the Space's Settings -> Variables
 and secrets (see README, "Deploy to Hugging Face Spaces").
 
@@ -78,8 +82,17 @@ def main() -> int:
         except Exception:
             raise SystemExit("Not signed in to Hugging Face. Run:  .venv\\Scripts\\hf auth login")
         print(f"Signed in to Hugging Face as {user}")
-        api.create_repo(args.space, repo_type="space", space_sdk="docker",
-                        private=args.private, exist_ok=True)
+        try:
+            api.create_repo(args.space, repo_type="space", space_sdk="docker",
+                            private=args.private, exist_ok=True)
+        except Exception as exc:
+            if "402" in str(exc):
+                raise SystemExit(
+                    "Hugging Face needs a PRO subscription to host Docker Spaces "
+                    "(402 Payment Required). Nothing was created or uploaded.\n"
+                    "Free alternatives: run it with Docker locally, or share it from your "
+                    "computer with a tunnel (see README, 'Letting other people use it').")
+            raise
         api.upload_folder(folder_path=str(staged), repo_id=args.space, repo_type="space",
                           commit_message="Deploy Lumora Knowledge Assistant",
                           delete_patterns=["*"])  # mirror the commit: remove files deleted locally
