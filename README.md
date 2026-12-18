@@ -52,7 +52,7 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | UI | Streamlit |
 | Config | `python-dotenv` + `.env` file, validated in `config.py` |
 | Packaging (optional) | Docker + Docker Compose (CPU-only PyTorch, models baked into the image) |
-| Testing | pytest (75 tests) |
+| Testing | pytest (84 tests) |
 | Sample-data tooling | reportlab, python-docx (to generate the sample documents) |
 
 ---
@@ -66,7 +66,7 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 | Uses GenAI frameworks from the program | LangChain loaders, text splitters, `HuggingFaceEmbeddings`, `FAISS`, `BM25Retriever`, `ChatPromptTemplate`, LCEL chains, `InMemoryChatMessageHistory` |
 | No paid services required | Works fully on Gemini's free tier; OpenAI is supported for learners who have access |
 | OpenAI/Gemini allowed, no complex infrastructure | One API key in `.env`; no external servers or databases: `pip install`, then run. Docker is optional, for one-command setup |
-| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 75 unit tests |
+| Clean, modular code | One responsibility per module in `src/`, typed dataclasses, config in one place, 84 unit tests |
 | README with architecture, setup, approach, run steps | This file |
 | Source code + sample input + sample output | `src/`, `data/documents/` (8 documents, 4 formats), `sample_data/sample_questions.json`, `sample_outputs/` |
 
@@ -177,7 +177,7 @@ An earlier version split by size alone and only *labelled* each chunk with the s
 | Performance | Models and indexes load once (`st.cache_resource`); the reranker runs only on ~15 candidates; CPU-only |
 | Input safety | Question length limit; context passages are treated as untrusted data in the prompt |
 | Quality measurement | `scripts/evaluate_retrieval.py` reports Hit@4 / MRR per retrieval strategy |
-| Testing | 75 unit tests that run without downloading any model, including concurrent writes to the chat database |
+| Testing | 84 unit tests that run without downloading any model, including concurrent writes to the chat database |
 
 ---
 
@@ -243,7 +243,33 @@ Several people can use one running app at the same time: each browser tab gets i
 streamlit run app.py --server.address 0.0.0.0
 ```
 
-and share `http://<your-computer's-IP>:8501` (Windows may ask to allow Python through the firewall). Sign-in is a name only, so do this only on a trusted network.
+and share `http://<your-computer's-IP>:8501` (Windows may ask to allow Python through the firewall). With the default name sign-in anyone can pick any name, so do this only on a trusted network, or turn on **Sign in with GitHub** (below).
+
+### Sign in with GitHub (optional)
+
+By default anyone can type any name. For verified sign-in, switch to GitHub: anyone with a GitHub account can then sign in, and nobody can use someone else's name.
+
+**1. Create a GitHub OAuth App** (free, about 2 minutes)
+1. On GitHub, open **Settings → Developer settings → OAuth Apps → New OAuth App** (direct link: https://github.com/settings/applications/new).
+2. Fill in:
+   - **Application name:** `Lumora Knowledge Assistant`
+   - **Homepage URL:** `http://localhost:8501`
+   - **Authorization callback URL:** `http://localhost:8501` (must equal `APP_URL` below, exactly)
+3. Click **Register application**, copy the **Client ID**, then click **Generate a new client secret** and copy it (it is shown only once).
+
+**2. Add it to `.env`**
+```
+AUTH_MODE=github
+GITHUB_CLIENT_ID=your-client-id
+GITHUB_CLIENT_SECRET=your-client-secret
+APP_URL=http://localhost:8501
+```
+
+**3. Restart the app** and click **Sign in with GitHub**. GitHub asks once to authorize the app; you return signed in with your GitHub username.
+
+**Letting other people sign in:** `localhost` only works on your own computer. To let others in, the app must be reachable at an address they can open: your network IP (see above), a tunnel such as `cloudflared tunnel --url http://localhost:8501`, or a hosted copy. Then set **both** the OAuth App's callback URL and `APP_URL` to that address (e.g. `https://your-name.trycloudflare.com`) and restart. Any GitHub user can then sign in; GitHub OAuth Apps don't restrict who may log in.
+
+**How it works** (`src/github_auth.py`): the app sends you to GitHub with a random one-time `state`; GitHub returns a one-time code; the server checks the state (blocking forged logins), swaps the code for a token using the client secret (never sent to the browser), reads your public profile once with the `read:user` scope (no repository access) and discards the token. The app then gives you its own random session token, kept in the URL so a refresh keeps you signed in and valid for 8 hours. In GitHub mode the `?user=<name>` shortcut is ignored, so the address bar can't be used to impersonate someone. Restarting the app signs everyone out.
 
 ### Using the interface
 
@@ -293,6 +319,7 @@ enterprise-knowledge-assistant/
 │   ├── decompose.py              Splitting multi-part messages, merging their passages
 │   ├── user_store.py             Chat data classes, ChatStore interface, JSON store
 │   ├── sqlite_store.py           SQLite chat store (default)
+│   ├── github_auth.py            Sign in with GitHub (OAuth flow, login states, sessions)
 │   ├── chat_store.py             Picks the store from CHAT_STORE; imports old JSON chats once
 │   ├── ui_components.py          Icons, hero, starter cards (HTML)
 │   ├── prompts.py                Condense + grounded-answer prompts
@@ -309,6 +336,7 @@ enterprise-knowledge-assistant/
 ├── tests/test_user_store.py      Unit tests for both chat stores, migration, concurrency
 ├── tests/test_routing_memory.py  Unit tests for routing and memory rebuild
 ├── tests/test_decompose.py       Unit tests for question decomposition
+├── tests/test_github_auth.py     Unit tests for GitHub sign-in (fake GitHub, no network)
 ├── data/documents/               Sample input documents
 ├── sample_data/                  Sample input questions
 ├── sample_outputs/               Sample outputs
@@ -332,12 +360,15 @@ enterprise-knowledge-assistant/
 | `RERANK_TOP_N` | 4 | Passages sent to the LLM |
 | `RERANK_MIN_SCORE` | 0.01 | Relevance threshold (0–1) for "not found" |
 | `MEMORY_TURNS` | 6 | Exchanges kept in memory |
+| `AUTH_MODE` | `name` | `name` (type any name) or `github` (Sign in with GitHub) |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | none | From your GitHub OAuth App; needed when `AUTH_MODE=github` |
+| `APP_URL` | `http://localhost:8501` | Address people open; must equal the OAuth App's callback URL |
 | `CHAT_STORE` | `sqlite` | Where chats are saved: `sqlite` (`storage/chats.db`) or `json` (`storage/users.json`) |
 
 ## 14. Limitations and future work
 
 - **Scanned PDFs** need OCR (e.g. Tesseract) before ingestion; they're currently reported and skipped.
-- **Sign-in is a name only, not authentication.** Anyone who types the same name sees that user's saved chat. That's fine for a local demo; a real deployment would put SSO in front (e.g. Streamlit's `st.login`).
+- **Sign-in:** the default name sign-in is not authentication (anyone typing the same name sees that user's chats). **Sign in with GitHub** (`AUTH_MODE=github`) verifies identity; its sessions live in server memory, so restarting the app signs everyone out, and the session token sits in the URL, so don't share a signed-in link. A company deployment would use its own identity provider (e.g. Microsoft Entra ID via `st.login`) and serve the app over HTTPS.
 - **One machine, one database file.** SQLite handles many simultaneous users of one app server well, but a deployment with several servers would move the chats to a client-server database such as PostgreSQL (the `ChatStore` interface keeps that change to one new class).
 - **Re-indexing is full**, which is fine for dozens of documents; incremental indexing by file hash would scale better.
 - **Data privacy:** retrieved passages are sent to Gemini or OpenAI. Gemini's free tier may use prompts to improve Google products, so real confidential documents would need a paid tier or a self-hosted model.

@@ -86,6 +86,16 @@ class Settings:
     # json   = storage/users.json (single file, single process)
     chat_store: str = _env("CHAT_STORE", "sqlite")
 
+    # --- Sign-in -----------------------------------------------------------
+    # name   = type any name (no verification; fine for a local demo)
+    # github = "Sign in with GitHub" (OAuth); needs a GitHub OAuth App
+    auth_mode: str = _env("AUTH_MODE", "name")
+    github_client_id: str = _env("GITHUB_CLIENT_ID", "")
+    github_client_secret: str = _env("GITHUB_CLIENT_SECRET", "")
+    # The address people use to open the app. Must equal the OAuth App's
+    # "Authorization callback URL".
+    app_url: str = _env("APP_URL", "http://localhost:8501")
+
     def validate(self) -> list[str]:
         """Return a list of configuration problems (empty list = valid)."""
         problems = []
@@ -107,6 +117,10 @@ class Settings:
             problems.append(f"Unknown LLM_PROVIDER '{self.llm_provider}'. Use auto, gemini or openai.")
         if self.memory_turns < 0:
             problems.append("MEMORY_TURNS must be >= 0.")
+        if self.auth_mode.lower() not in {"name", "github"}:
+            problems.append(f"Unknown AUTH_MODE '{self.auth_mode}'. Use name or github.")
+        if self.auth_mode.lower() == "github" and not (self.github_client_id and self.github_client_secret):
+            problems.append("AUTH_MODE=github needs GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in .env.")
         if self.chat_store.lower() not in {"sqlite", "json"}:
             problems.append(f"Unknown CHAT_STORE '{self.chat_store}'. Use sqlite or json.")
         return problems

@@ -20,6 +20,7 @@ docx2txt>=0.8
 # ---- App ----
 streamlit>=1.36
 python-dotenv>=1.0
+requests>=2.31             # GitHub sign-in (OAuth)
 
 # ---- Dev: sample document generation and tests ----
 reportlab>=4.0

@@ -2,11 +2,16 @@
 
 Run with:  streamlit run app.py
 
-The user signs in with just a name. Like a chatbot, each user has a list of
-past conversations in the sidebar that can be reopened and continued. The
-name and the open chat are kept in the page URL (?user=<name>&chat=<id>) and
-everything is saved in storage/users.json, so a browser refresh or a later
-visit brings it all back.
+Sign-in (AUTH_MODE in .env):
+- name   : type any name. The name and open chat are kept in the URL
+           (?user=<name>&chat=<id>) so a refresh keeps you signed in.
+- github : "Sign in with GitHub" (OAuth, see src/github_auth.py). The URL
+           then holds a random, expiring session token instead of the name,
+           so nobody can sign in as someone else by editing the address.
+
+Like a chatbot, each user has a list of past conversations in the sidebar
+that can be reopened and continued; they are saved in the chat store
+(storage/chats.db by default).
 """
 from __future__ import annotations
 
@@ -27,6 +32,7 @@ from src.ui_components import (
     STARTER_TOPICS,
     app_title,
     conversation_badge,
+    github_sign_in_button,
     hero,
     inject_styles,
     login_intro,
@@ -34,6 +40,14 @@ from src.ui_components import (
     user_chip,
 )
 from src.chat_store import open_chat_store
+from src.github_auth import (
+    GitHubAuthError,
+    LoginStates,
+    SessionStore,
+    authorize_url,
+    exchange_code,
+    fetch_user,
+)
 from src.user_store import ChatStore, Conversation, normalize_username
 
 setup_logging(settings.log_dir, settings.log_level)
@@ -42,6 +56,8 @@ logger = logging.getLogger("app")
 st.set_page_config(page_title="Lumora Knowledge Assistant", page_icon="📘", layout="wide")
 
 CHAT_RECALL_TURNS = 20  # how far back "what did I ask before?" can look
+GITHUB_AUTH = settings.auth_mode.lower() == "github"
+REDIRECT_URI = settings.app_url.rstrip("/")  # must match the OAuth App's callback URL
 
 
 # ----------------------------------------------------------------------
@@ -52,6 +68,12 @@ def load_assistant():
     from src.rag_pipeline import KnowledgeAssistant  # heavy imports, load once
 
     return KnowledgeAssistant(settings)
+
+
+@st.cache_resource
+def auth_tokens() -> tuple[LoginStates, SessionStore]:
+    """Shared by all sessions: one-time login states and app session tokens."""
+    return LoginStates(), SessionStore()
 
 
 @st.cache_resource
@@ -83,28 +105,81 @@ def open_conversation(conversation: Conversation | None) -> None:
         st.query_params.pop("chat", None)
 
 
-def sign_in(name: str, conversation_id: str | None = None) -> None:
+def sign_in(name: str, conversation_id: str | None = None, session_token: str | None = None) -> None:
     """Remember the user and, if given, reopen one of their conversations."""
     store = get_user_store()
     profile = store.sign_in(name)
     st.session_state.user = profile.display_name
     st.session_state.returning = profile.is_returning
-    st.query_params["user"] = profile.display_name  # survives a browser refresh
+    # Survives a browser refresh: the verified session token in GitHub mode,
+    # the plain name in name mode.
+    if session_token:
+        st.session_state.session_token = session_token
+        st.query_params["session"] = session_token
+        st.query_params.pop("user", None)
+    else:
+        st.query_params["user"] = profile.display_name
     conversation = store.get_conversation(profile.display_name, conversation_id) if conversation_id else None
     open_conversation(conversation)
     logger.info("User signed in: %s (visit %d)", profile.display_name, profile.visits)
 
 
 def sign_out() -> None:
-    for key in ("user", "returning", "messages", "memory", "pending_question", "conversation_id"):
+    if GITHUB_AUTH:
+        auth_tokens()[1].revoke(st.session_state.get("session_token"))
+    for key in ("user", "returning", "messages", "memory", "pending_question", "conversation_id",
+                "session_token", "oauth_state"):
         st.session_state.pop(key, None)
     st.query_params.clear()
 
 
+def finish_github_sign_in() -> None:
+    """Handle GitHub's redirect back to the app (?code=...&state=...)."""
+    params = st.query_params
+    code, state, error = params.get("code"), params.get("state"), params.get("error")
+    chat = params.get("chat")
+    st.query_params.clear()  # never leave the one-time code in the address bar
+    st.session_state.pop("oauth_state", None)  # each attempt gets a fresh state
+    states, sessions = auth_tokens()
+    if error:
+        st.session_state.auth_error = "GitHub sign-in was cancelled." if error == "access_denied" \
+            else f"GitHub sign-in failed: {params.get('error_description') or error}"
+        return
+    if not states.consume(state):
+        st.session_state.auth_error = "That sign-in link has expired or was already used. Please try again."
+        logger.warning("GitHub callback with an unknown or expired state")
+        return
+    try:
+        token = exchange_code(code, settings.github_client_id, settings.github_client_secret, REDIRECT_URI)
+        user = fetch_user(token)
+    except GitHubAuthError as exc:
+        st.session_state.auth_error = str(exc)
+        logger.warning("GitHub sign-in failed: %s", exc)
+        return
+    try:
+        sign_in(user.login, chat, session_token=sessions.create(user.login))
+    except ValueError:  # a GitHub login the name rules don't accept (shouldn't happen)
+        st.session_state.auth_error = f"The GitHub username '{user.login}' can't be used here."
+        return
+    logger.info("GitHub sign-in: %s (id %s)", user.login, user.id)
+
+
 def current_user() -> str | None:
-    """The signed-in name, picking it (and the open chat) up from the URL after a refresh."""
+    """The signed-in user, restored from the URL after a refresh."""
     if st.session_state.get("user"):
         return st.session_state.user
+    if GITHUB_AUTH:
+        if "code" in st.query_params or "error" in st.query_params:
+            finish_github_sign_in()
+        else:
+            token = st.query_params.get("session")
+            username = auth_tokens()[1].username(token)
+            if username:
+                sign_in(username, st.query_params.get("chat"), session_token=token)
+            elif token:  # expired or from before a restart
+                st.query_params.clear()
+                st.session_state.auth_error = "Your session has expired. Please sign in again."
+        return st.session_state.get("user")
     from_url = st.query_params.get("user")
     if from_url:
         try:
@@ -235,7 +310,18 @@ def render_message(msg: dict, show_debug: bool, latest: bool = False) -> None:
 def login_screen() -> None:
     _, middle, _ = st.columns([1, 2, 1])
     with middle:
-        login_intro()
+        login_intro(github=GITHUB_AUTH)
+        if GITHUB_AUTH:
+            if "auth_error" in st.session_state:
+                st.error(st.session_state.pop("auth_error"))
+            if "oauth_state" not in st.session_state:
+                st.session_state.oauth_state = auth_tokens()[0].new()
+            with st.container(key="login"):
+                github_sign_in_button(authorize_url(settings.github_client_id, REDIRECT_URI,
+                                                    st.session_state.oauth_state))
+                st.caption("Only your public GitHub profile (username) is read. "
+                           "The app gets no access to your repositories.")
+            return
         with st.container(key="login"):
             with st.form("login_form", border=True):
                 name = st.text_input("What should I call you?", placeholder="Your name", max_chars=40)
@@ -286,8 +372,9 @@ def sidebar(assistant) -> tuple[int, float, bool]:
                     st.caption(f"Model: {assistant.llm_label}")
 
         with st.container(key="sidebar_footer"):
-            user_chip(st.session_state.user)
-            if st.button("Switch user", icon=":material/logout:", use_container_width=True):
+            user_chip(st.session_state.user, via="GitHub" if GITHUB_AUTH else "")
+            if st.button("Sign out" if GITHUB_AUTH else "Switch user", icon=":material/logout:",
+                         use_container_width=True):
                 sign_out()
                 st.rerun()
             if st.button("Clear conversation", use_container_width=True, type="primary",

@@ -86,14 +86,37 @@ def hero(user_name: str, returning: bool) -> None:
     </div>""")
 
 
-def login_intro() -> None:
+def login_intro(github: bool = False) -> None:
+    how = ("Sign in with your GitHub account to start." if github
+           else "Tell me your name and I'll remember you next time.")
     st.html(f"""
     <div class="lka-hero lka-login">
       <div class="lka-hero-icon">{icon("chat", 40, "#1F4A3F")}</div>
       <h2 class="lka-hero-title">Welcome to Lumora</h2>
       <p class="lka-hero-sub">Your employee knowledge assistant for company policies, benefits,
-        leave, travel and IT. Tell me your name and I'll remember you next time.</p>
+        leave, travel and IT. {how}</p>
     </div>""")
+
+
+GITHUB_MARK = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="#FFFFFF">'
+    '<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49'
+    '-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82'
+    '.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15'
+    '-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82'
+    ' 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48'
+    ' 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
+)
+
+
+def github_sign_in_button(url: str) -> None:
+    """A plain link (same tab) to GitHub's authorize page, styled as a button."""
+    mark = base64.b64encode(GITHUB_MARK.encode("utf-8")).decode("ascii")
+    st.html(f"""
+    <a class="lka-github-btn" href="{escape(url)}" target="_self">
+      <img src="data:image/svg+xml;base64,{mark}" width="20" height="20" alt="">
+      Sign in with GitHub
+    </a>""")
 
 
 def starter_card(topic: StarterTopic) -> None:
@@ -105,11 +128,12 @@ def starter_card(topic: StarterTopic) -> None:
     </div>""")
 
 
-def user_chip(user_name: str) -> None:
+def user_chip(user_name: str, via: str = "") -> None:
     initial = escape(user_name[:1].upper())
+    label = f"Signed in with {escape(via)} as" if via else "Signed in as"
     st.html(f"""
     <div class="lka-user">
       <span class="lka-avatar">{initial}</span>
-      <span><span class="lka-user-label">Signed in as</span><br>
+      <span><span class="lka-user-label">{label}</span><br>
         <strong>{escape(user_name)}</strong></span>
     </div>""")

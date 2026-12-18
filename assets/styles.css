@@ -124,3 +124,12 @@ section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div:firs
 .lka-conv-id code {
   background: #E4EEE8; color: #1F4A3F; border-radius: 6px; padding: .1rem .4rem; font-size: .82rem;
 }
+
+/* ---------- Sign in with GitHub ---------- */
+.lka-github-btn {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  background: #1F2328; color: #FFFFFF !important; text-decoration: none !important;
+  border-radius: 10px; padding: .75rem 1rem; font-weight: 600; font-size: 1rem;
+  margin: .5rem 0 .25rem;
+}
+.lka-github-btn:hover { background: #32383F; }
