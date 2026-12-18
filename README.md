@@ -271,6 +271,28 @@ APP_URL=http://localhost:8501
 
 **How it works** (`src/github_auth.py`): the app sends you to GitHub with a random one-time `state`; GitHub returns a one-time code; the server checks the state (blocking forged logins), swaps the code for a token using the client secret (never sent to the browser), reads your public profile once with the `read:user` scope (no repository access) and discards the token. The app then gives you its own random session token, kept in the URL so a refresh keeps you signed in and valid for 8 hours. In GitHub mode the `?user=<name>` shortcut is ignored, so the address bar can't be used to impersonate someone. Restarting the app signs everyone out.
 
+### Deploy to Hugging Face Spaces (optional, free)
+
+Gives evaluators a link to open in the browser, with nothing to install. The Space builds the same Dockerfile.
+
+1. Create a free account at https://huggingface.co, then a **write** token at https://huggingface.co/settings/tokens.
+2. Sign in once from the project folder: `.venv\Scripts\hf auth login` (paste the token when asked).
+3. Publish (creates the Space if needed and uploads your last commit; never `.env`):
+   ```bash
+   python deploy/huggingface/deploy_space.py --space <hf-username>/lumora-assistant
+   ```
+   Add `--dry-run` first to list exactly what would be uploaded.
+4. On the Space page, open **Settings → Variables and secrets → New secret** and add `OPENAI_API_KEY` (or `GOOGLE_API_KEY`). Secrets are encrypted and never visible to visitors. The Space restarts and builds (5–10 minutes the first time).
+5. Open `https://<hf-username>-lumora-assistant.hf.space` and share that link.
+
+To update the Space later, commit your changes and run step 3 again. Saved chats live inside the container and are cleared whenever the Space restarts or sleeps; free Spaces sleep after about 48 hours without visitors and wake on the next visit. Optional GitHub sign-in on the Space: add the secrets `AUTH_MODE=github`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `APP_URL=https://<hf-username>-lumora-assistant.hf.space`, and set the OAuth App's callback URL to the same address.
+
+**Your API key and cost on a public link.** Visitors never see the key (it stays on the server), but every question they ask is paid from it: 2–4 LLM calls of a few thousand tokens each. With `gpt-4o-mini` that is roughly a tenth of a US cent per question at the time of writing (check current prices), so normal evaluation use costs very little, but nothing stops someone scripting thousands of requests. Safeguards, best first:
+- Use a **Gemini free-tier key** for the Space: if it is abused you hit Google's rate limit, not a bill (demo data only: free-tier prompts may be used by Google).
+- Or use a **separate OpenAI project key** just for the Space with a **monthly budget** set in the OpenAI dashboard, and **delete the key** after the evaluation.
+- Turn on **GitHub sign-in** so only signed-in GitHub users can ask questions, and you can see who used it in the Space logs.
+- **Pause** the Space (Settings → Pause) when no evaluation is happening.
+
 ### Using the interface
 
 - **Sign in with your name.** The app greets you by name and remembers you. The name and the open chat are kept in the page URL (`?user=<name>&chat=<id>`) and everything is saved in a SQLite database, `storage/chats.db`, so a browser refresh or a later visit brings you back. **Switch user** in the sidebar signs out.
@@ -344,6 +366,7 @@ enterprise-knowledge-assistant/
 ├── .env.example  requirements.txt  Makefile
 ├── Dockerfile  docker-compose.yml  .dockerignore
 ├── docker/entrypoint.sh          Builds the index on first start, then runs Streamlit
+├── deploy/huggingface/           Space page + deploy_space.py (publish to Hugging Face Spaces)
 ```
 
 ## 13. Configuration and environment variables
