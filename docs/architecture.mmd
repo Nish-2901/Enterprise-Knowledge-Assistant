@@ -1,0 +1,35 @@
+flowchart TD
+    subgraph Ingestion ["Ingestion: once, or on Rebuild index / first start"]
+        A["data/documents<br/>PDF · DOCX · MD · TXT"] --> B["LangChain loaders"]
+        B --> C["Section-aware chunking<br/>split at headings + contextual headers"]
+        C --> D["Local embeddings<br/>all-MiniLM-L6-v2"]
+        D --> E[("FAISS vector index")]
+        C --> F[("BM25 keyword index")]
+    end
+
+    subgraph Query ["Each question (app.py → src/rag_pipeline.py)"]
+        Q["User message + chat memory"] --> MP{"Several questions<br/>in one message?"}
+        MP -- yes --> SPLIT["Split into standalone<br/>sub-questions (LLM)"]
+        MP -- no --> RT{"About the documents<br/>or the chat itself?"}
+        RT -- chat --> CH["Answer from chat history<br/>(no document facts)"]
+        RT -- documents --> CD["Rewrite follow-up as a<br/>standalone question (LLM)"]
+        CD --> V["Vector search"]
+        CD --> K["BM25 keyword search"]
+        SPLIT -- "each part" --> V
+        SPLIT -- "each part" --> K
+        E --> V
+        F --> K
+        V --> R["Reciprocal Rank Fusion<br/>≈15 candidates"]
+        K --> R
+        R --> X["Cross-encoder rerank"]
+        X --> T{"Any passage above<br/>relevance threshold?"}
+        T -- no --> NF["'Not found' message"]
+        T -- yes --> L["LLM: grounded prompt<br/>+ numbered passages"]
+        L --> G{"Refusal is the<br/>whole answer?"}
+        G -- yes --> NF
+        G -- no --> S["Verify citations<br/>→ answer + sources"]
+    end
+
+    S --> UI["Streamlit UI<br/>sign-in · saved chats (SQLite) · sources panel"]
+    NF --> UI
+    CH --> UI

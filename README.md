@@ -8,6 +8,49 @@ Beyond a basic "chat with PDF", it adds **hybrid search** (FAISS + BM25), **cros
 
 **Runs locally, with no paid service required:** the documents, vector index, embeddings, keyword index and reranker all stay on your machine. Only answer generation calls an LLM API: **Google Gemini** (free tier) or **OpenAI**, chosen automatically from whichever API key you provide.
 
+## Quick start for evaluators
+
+**Three ways to run it, fastest first.** Each needs an LLM API key, except the live demo. A free Gemini key from https://aistudio.google.com/apikey works.
+
+| Option | You need | Steps |
+|---|---|---|
+| **1. Live demo** | A browser | Open https://lumora-assistant.streamlit.app and sign in with any name |
+| **2. Docker** | Docker Desktop | `copy .env.example .env` (Windows) or `cp .env.example .env`, add your key to `.env`, then `docker compose up --build` and open http://localhost:8501 |
+| **3. Python** | Python 3.10+ | `python -m venv .venv`, activate it, `pip install -r requirements.txt`, create `.env` as above, then `streamlit run app.py` |
+
+The search index is built automatically on first start (about a minute); no separate step is needed.
+
+**Questions to try** (open *Advanced settings → Show retrieval details* to see the search, reranking and passages behind each answer):
+
+| Ask | Expected | Shows |
+|---|---|---|
+| How much annual leave do I get? → then *What about carry-forward?* | 24 days → up to 10 days, used by 31 March | Retrieval, citations, follow-up memory |
+| What does policy FIN-POL-007 say about hotel limits? | INR 8,000 per night in tier-1 cities | Keyword (BM25) side of hybrid search |
+| How much time off do new dads get? | 10 working days of paternity leave | Semantic side of hybrid search |
+| What is the leave policy for annual leave? What about carry-forward? And what happens to those days if I resign? | A numbered answer for each part, each cited | Question decomposition |
+| Do employees get a Diwali bonus? | "I couldn't find this information…" | Hallucination handling |
+| What did I ask you before? | A summary of your questions | Questions about the conversation |
+
+**Where to find the evidence:** requirement-by-requirement mapping in [section 5](#5-functional-requirements-checklist), architecture in [section 6](#6-architecture), design decisions in [section 7](#7-approach-and-design-decisions), sample outputs and the retrieval evaluation in [`sample_outputs/`](sample_outputs/), and the unit tests with `pytest -q` (84 tests; no API key or model download needed).
+
+## Contents
+
+- [1. Problem statement](#1-problem-statement)
+- [2. Solution overview](#2-solution-overview)
+- [3. Technology stack](#3-technology-stack)
+- [4. Capstone constraints checklist](#4-capstone-constraints-checklist)
+- [5. Functional requirements checklist](#5-functional-requirements-checklist)
+- [6. Architecture](#6-architecture)
+- [7. Approach and design decisions](#7-approach-and-design-decisions)
+- [8. Production-readiness features](#8-production-readiness-features)
+- [9. Setup](#9-setup)
+- [10. How to run](#10-how-to-run)
+- [11. Sample input and output](#11-sample-input-and-output)
+- [12. Project structure](#12-project-structure)
+- [13. Configuration and environment variables](#13-configuration-and-environment-variables)
+- [14. Limitations and future work](#14-limitations-and-future-work)
+- [15. Troubleshooting](#15-troubleshooting)
+
 ---
 
 ## 1. Problem statement
@@ -89,36 +132,9 @@ The Streamlit UI adds name-based sign-in, a ChatGPT-style list of saved conversa
 
 ## 6. Architecture
 
-```mermaid
-flowchart TD
-    subgraph Ingestion ["Ingestion (python ingest.py)"]
-        A[data/documents<br/>PDF · DOCX · MD · TXT] --> B[LangChain loaders]
-        B --> C[Section-aware chunking<br/>+ contextual headers]
-        C --> D[Local embeddings<br/>all-MiniLM-L6-v2]
-        D --> E[(FAISS index)]
-        C --> F[(Chunks → BM25 index)]
-    end
+![Architecture: ingestion builds FAISS and BM25 indexes; each question is split if it has several parts, routed to the documents or the chat history, rewritten, searched with hybrid search, reranked, answered by the LLM with citations, or answered with a 'not found' message](docs/architecture.png)
 
-    subgraph Query ["Query time (app.py)"]
-        Q[User question] --> M[Condense with chat history<br/>→ standalone question]
-        M --> V[Vector search]
-        M --> K[BM25 keyword search]
-        E --> V
-        F --> K
-        V --> R[Reciprocal Rank Fusion<br/>≈15 candidates]
-        K --> R
-        R --> X[Cross-encoder rerank]
-        X --> T{Any chunk above<br/>relevance threshold?}
-        T -- no --> NF[Not found message]
-        T -- yes --> L[LLM: grounded prompt<br/>+ chat history + numbered passages]
-        L --> G{Model said<br/>not found?}
-        G -- yes --> NF
-        G -- no --> S[Verify citations → answer + sources]
-    end
-
-    S --> UI[Streamlit chat]
-    NF --> UI
-```
+*Diagram source: [`docs/architecture.mmd`](docs/architecture.mmd) (Mermaid).*
 
 ### Request walkthrough
 
@@ -159,7 +175,7 @@ An earlier version split by size alone and only *labelled* each chunk with the s
 
 **Routing questions about the conversation.** A question like "what did I ask before?" isn't in any document, so sending it through retrieval always produced "not found". A short router prompt first labels each message DOCS or CHAT. CHAT messages (questions about the chat, greetings, thanks) are answered from the conversation history only and are labelled *Answered from our conversation* in the UI; the prompt forbids adding policy facts that weren't already discussed. Anything ambiguous, and any factual question about the company, defaults to DOCS so it still goes through the grounded, cited pipeline.
 
-**Choosing the relevance threshold (0.01).** Reranker scores alone don't separate answerable from unanswerable questions cleanly: before the chunking fix, the correct paternity-leave passage for "time off for new dads" scored 0.0197, while the irrelevant top passage for "Who is the CEO?" scored 0.12. So the threshold is set low (0.01) as a cheap first filter that skips the LLM only when nothing is even slightly related, and the grounding prompt (layer 2) makes the final call. With 0.02 the paternity question was wrongly refused; with 0.01 all 14 sample questions are handled correctly.
+**Choosing the relevance threshold (0.01).** Reranker scores alone don't separate answerable from unanswerable questions cleanly: before the chunking fix, the correct paternity-leave passage for "time off for new dads" scored 0.0197, while the irrelevant top passage for "Who is the CEO?" scored 0.12. So the threshold is set low (0.01) as a cheap first filter that skips the LLM only when nothing is even slightly related, and the grounding prompt (layer 2) makes the final call. With 0.02 the paternity question was wrongly refused; with 0.01 all sample questions are handled correctly.
 
 **Saving chats in SQLite.** Chats first lived in one JSON file. That's easy to read, but every save rewrites the whole file, and its lock only works inside one process, so two app processes could overwrite each other's saves. They now live in SQLite (`src/sqlite_store.py`), which ships with Python and stores everything in one file, so the app still needs no server or installation. There are three tables: `users`, `conversations` (the conversation ID is the primary key) and `messages`, with foreign keys so deleting a conversation deletes its messages. SQLite locks the database file itself, so separate sessions and even separate processes can save at the same time; WAL mode lets them keep reading while one writes. Each save runs in one transaction, so a chat is never half-saved. Each call opens its own connection, because Streamlit serves sessions from different threads. Every query filters by user, so one user can't open or overwrite another's conversation by guessing its ID. Both stores implement the same `ChatStore` interface, so `app.py` doesn't depend on which one is used. On the first start with SQLite, chats from the old JSON file are imported once (IDs, titles and timestamps kept) and the JSON file is left as a backup.
 
@@ -207,8 +223,9 @@ cp .env.example .env                 # Windows: copy .env.example .env
 ## 10. How to run
 
 ```bash
-python ingest.py                     # build the index (~110 MB of models download on first run)
-streamlit run app.py                 # open http://localhost:8501
+streamlit run app.py                 # open http://localhost:8501 (builds the index on first start;
+                                     # ~110 MB of models download the first time)
+python ingest.py                     # optional: rebuild the index from the command line
 ```
 
 Other commands (a `Makefile` wraps these for Linux/macOS users):
@@ -389,6 +406,8 @@ enterprise-knowledge-assistant/
 ├── docker/entrypoint.sh          Builds the index on first start, then runs Streamlit
 ├── streamlit_cloud/              Streamlit Community Cloud entry point + CPU-only requirements
 ├── deploy/huggingface/           Space page + deploy_space.py (publish to Hugging Face Spaces)
+├── docs/                         Architecture diagram (PNG + Mermaid source)
+└── .devcontainer/                GitHub Codespaces setup (added by Streamlit Cloud)
 ```
 
 ## 13. Configuration and environment variables
